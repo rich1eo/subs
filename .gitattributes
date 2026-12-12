@@ -1,0 +1,2 @@
+# LF everywhere, also in Windows checkouts: the formatter, fixtures and snapshots expect it.
+* text=auto eol=lf

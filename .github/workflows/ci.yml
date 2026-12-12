@@ -14,9 +14,16 @@ concurrency:
 
 jobs:
   check:
-    name: Check and build
-    runs-on: ubuntu-latest
+    name: Check and build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash # the same scripts on every OS (Windows would default to PowerShell)
     steps:
       - uses: actions/checkout@v7
 
@@ -40,10 +47,12 @@ jobs:
           SUBS_CONFIG_DIR: ${{ runner.temp }}/subs-config
           SUBS_CACHE_DIR: ${{ runner.temp }}/subs-cache
         run: |
-          ./dist/subs --version
-          ./dist/subs --help > /dev/null
+          subs=./dist/subs
+          if [ -f ./dist/subs.exe ]; then subs=./dist/subs.exe; fi # Windows builds add .exe
+          "$subs" --version
+          "$subs" --help > /dev/null
           code=0
-          ./dist/subs search "The Matrix" --lang en || code=$?
+          "$subs" search "The Matrix" --lang en || code=$?
           if [ "$code" -ne 6 ]; then
             echo "expected exit code 6 (no API key), got $code" >&2
             exit 1
