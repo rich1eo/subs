@@ -4,6 +4,8 @@
  */
 
 import { beforeEach, describe, expect, test } from "bun:test";
+import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
 
 import { makeVideo, mockApi, subRecord, tempDir } from "@subs/core/testing";
 
@@ -117,5 +119,33 @@ describe("--json output", () => {
     });
     expect(r.code).toBe(6);
     expect(stable(r.stdout)).toMatchSnapshot();
+  });
+});
+
+/** The temporary home as "<home>", with "/" separators, whatever the platform. */
+const stableHome = (text: string, home: string) =>
+  text
+    .replaceAll(JSON.stringify(home).slice(1, -1), "<home>")
+    .replaceAll(home, "<home>")
+    .replace(/"<home>[^"]*"/g, (path) => path.replaceAll("\\\\", "/"));
+
+describe("--json output of subs skill", () => {
+  test("show (the guide and version left out)", async () => {
+    const r = await run(["skill", "show", "--json"], { fetch: api().fetch, dirs });
+    expect(r.code).toBe(0);
+    expect({ ...r.json(), guide: "<guide>", version: "<version>" }).toMatchSnapshot();
+  });
+
+  test("install, status, remove", async () => {
+    const home = await tempDir("subs-home-");
+    await mkdir(join(home, ".claude"));
+    const opts = { fetch: api().fetch, dirs, env: { HOME: home } };
+    const install = await run(["skill", "install", "--json"], opts);
+    const status = await run(["skill", "status", "--json"], opts);
+    const remove = await run(["skill", "remove", "--json"], opts);
+    expect([install.code, status.code, remove.code]).toEqual([0, 0, 0]);
+    expect(stableHome(install.stdout, home)).toMatchSnapshot();
+    expect(stableHome(status.stdout, home).replace(/"version": "[^"]*"/, '"version": "<version>"')).toMatchSnapshot();
+    expect(stableHome(remove.stdout, home)).toMatchSnapshot();
   });
 });

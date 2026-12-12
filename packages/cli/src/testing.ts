@@ -48,6 +48,9 @@ export async function run(argv: string[], o: RunOptions) {
     sleep: async () => {},
     secrets: o.secrets ?? memoryStore(),
     env: {
+      // A temporary home, so nothing (such as `subs skill install`) can reach the real one.
+      HOME: o.dirs.config,
+      USERPROFILE: o.dirs.config,
       OPENSUBTITLES_API_KEY: "test-key",
       SUBS_CONFIG_DIR: o.dirs.config,
       SUBS_CACHE_DIR: o.dirs.cache,
