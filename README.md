@@ -87,6 +87,8 @@ bun run build          # dist/subs, a standalone binary
 
 `bun install` also switches on the git hooks in `.githooks/` (it sets `core.hooksPath`): `pre-commit` runs `bun run ci`, and `commit-msg` checks that the message follows [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), e.g. `feat(cli): add --limit to search`. The checker is `scripts/commit-msg.ts`; the rules and types are in `.agents/skills/git-conventions/SKILL.md`. Earlier commits predate the rule.
 
+GitHub Actions (`.github/workflows/ci.yml`) runs the same `bun run ci` on every push to `main` and every pull request, on Linux, then builds the binary and smoke-tests it offline (`--version`, `--help`, and exit code 6 for a search without an API key). The workflow pins Bun to the version used locally; raise both together.
+
 Formatting: `bun fmt`, configured in `bunfig.toml` [fmt]: 120 columns, imports sorted, test fixtures left as recorded. Linting: [oxlint](https://oxc.rs/docs/guide/usage/linter), configured in `.oxlintrc.json`; the two rules that are switched off carry the reason next to them. oxlint doesn't format, so the two tools never disagree.
 
 Bun's own [`bun lint`](https://bun.com/docs/lint) is documented but not in stable Bun yet (1.4.5 has no `lint` command). It reads `.oxlintrc.json`, so switching later takes three steps: upgrade Bun, change the `lint` script to `bun lint` (inside a script, `bun lint` is the built-in linter), and remove `oxlint` and `oxlint-tsgolint` from devDependencies.

@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5 # keep in step with the Bun used locally
+
+      - run: bun install --frozen-lockfile
+
+      - name: Format, lint, typecheck and tests
+        run: bun run ci
+
+      - name: Build the binary
+        run: bun run build
+
+      # The binary as a separate process, offline: no key is set, so a search must stop with exit 6
+      # before any request is made.
+      - name: Smoke-test the binary
+        env:
+          SUBS_NO_KEYCHAIN: "1"
+          SUBS_CONFIG_DIR: ${{ runner.temp }}/subs-config
+          SUBS_CACHE_DIR: ${{ runner.temp }}/subs-cache
+        run: |
+          ./dist/subs --version
+          ./dist/subs --help > /dev/null
+          code=0
+          ./dist/subs search "The Matrix" --lang en || code=$?
+          if [ "$code" -ne 6 ]; then
+            echo "expected exit code 6 (no API key), got $code" >&2
+            exit 1
+          fi
