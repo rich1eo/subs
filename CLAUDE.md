@@ -5,10 +5,15 @@ Purpose: download `.srt` files that a TV player picks up. Each file is saved nex
 ## Commands
 
 - `bun run ci`: format check, lint, typecheck and tests. Run it before saying work is done.
-- `bun test`: offline tests for both packages. Test helpers live in `packages/core/src/testing/` (imported from the CLI as `@subs/core/testing`): `mockApi` mocks the API, and `fakeProvider` tests workflows without it. `packages/cli/src/commands/__tests__/json-output.test.ts` pins every `--json` shape with snapshots: if one changes, the contract changed, so update it deliberately (`bun test -u`). `packages/cli/src/testing.ts` has `run` and `fakeIo`.
+- `bun test`: offline tests for both packages and `scripts/`. Test helpers live in `packages/core/src/testing/` (imported from the CLI as `@subs/core/testing`): `mockApi` mocks the API, and `fakeProvider` tests workflows without it. `packages/cli/src/commands/__tests__/json-output.test.ts` pins every `--json` shape with snapshots: if one changes, the contract changed, so update it deliberately (`bun test -u`). `packages/cli/src/testing.ts` has `run` and `fakeIo`.
 - `bun run format` (`bun fmt`, configured in bunfig.toml) and `bun run lint` (oxlint, configured in .oxlintrc.json). Lint warnings fail too. Fix the code rather than disabling a rule; if a disable is truly needed, give the reason on the same line.
 - Don't add package.json scripts named `fmt` or `check`: they would replace the built-in `bun fmt` and `bun check`.
 - `bun run dev <command>`: run the CLI from source.
+
+## Commits
+
+- Messages follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/): `type(scope)!: description`, then a blank line, an optional body and footers. Types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert. Scope is optional: `core`, `cli`, or a folder such as `core/cache`. Mark a breaking change with `!` or a `BREAKING CHANGE: …` footer. As in commitlint's conventional preset: type and scope in lowercase, the description starts with a lowercase letter and doesn't end with a period, and the first line is at most 100 characters. Example: `fix(cli): exit with code 5 when the quota is used up`.
+- Git hooks live in `.githooks/`, and `bun install` switches them on (`prepare` sets `core.hooksPath`). `pre-commit` runs `bun run ci` on the files on disk; `commit-msg` runs `scripts/commit-msg.ts`. Don't bypass them with `--no-verify`: fix what they report.
 
 ## Layout
 

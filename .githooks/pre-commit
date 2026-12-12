@@ -1,0 +1,8 @@
+#!/bin/sh
+# Format check, lint, typecheck and tests before every commit (`git commit --no-verify` skips it).
+# It checks the files on disk, not only what is staged.
+if ! command -v bun >/dev/null 2>&1; then
+  echo "pre-commit: bun is not on PATH; install it from https://bun.sh" >&2
+  exit 1
+fi
+exec bun run ci

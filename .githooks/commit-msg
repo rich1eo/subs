@@ -1,0 +1,7 @@
+#!/bin/sh
+# Rejects commit messages that don't follow Conventional Commits (see scripts/commit-msg.ts).
+if ! command -v bun >/dev/null 2>&1; then
+  echo "commit-msg: bun is not on PATH; install it from https://bun.sh" >&2
+  exit 1
+fi
+exec bun scripts/commit-msg.ts "$1"

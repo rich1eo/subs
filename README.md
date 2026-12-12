@@ -81,9 +81,11 @@ bun run format         # format with Bun's built-in formatter (bun fmt)
 bun run lint           # oxlint, including type-aware rules; warnings fail too
 bun run lint:fix       # apply oxlint's automatic fixes
 bun run typecheck      # tsc --noEmit
-bun run ci             # format check + lint + typecheck + tests (run before committing)
+bun run ci             # format check + lint + typecheck + tests (the pre-commit hook runs it)
 bun run build          # dist/subs, a standalone binary
 ```
+
+`bun install` also switches on the git hooks in `.githooks/` (it sets `core.hooksPath`): `pre-commit` runs `bun run ci`, and `commit-msg` checks that the message follows [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), e.g. `feat(cli): add --limit to search`. The checker is `scripts/commit-msg.ts`; CLAUDE.md lists the types. Earlier commits predate the rule.
 
 Formatting: `bun fmt`, configured in `bunfig.toml` [fmt]: 120 columns, imports sorted, test fixtures left as recorded. Linting: [oxlint](https://oxc.rs/docs/guide/usage/linter), configured in `.oxlintrc.json`; the two rules that are switched off carry the reason next to them. oxlint doesn't format, so the two tools never disagree.
 
