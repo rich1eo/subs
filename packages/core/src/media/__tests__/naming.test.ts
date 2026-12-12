@@ -1,12 +1,16 @@
 import { describe, expect, test } from "bun:test";
+import { join } from "node:path";
 
 import { sanitizeFileName, subtitlePathFor } from "../naming";
 
+/** A path in the test folder, with this platform's separators (subtitlePathFor returns native paths). */
+const tv = (name: string) => join("/tv", name);
+
 describe("naming", () => {
   test("the subtitle sits next to the video with the same name", () => {
-    expect(subtitlePathFor("/tv/Show.S01E02.1080p.mkv")).toBe("/tv/Show.S01E02.1080p.srt");
-    expect(subtitlePathFor("/tv/Movie (2024).mp4", { language: "pt-BR" })).toBe("/tv/Movie (2024).pt-BR.srt");
-    expect(subtitlePathFor("/tv/Movie.mkv", { format: "webvtt" })).toBe("/tv/Movie.vtt");
+    expect(subtitlePathFor(tv("Show.S01E02.1080p.mkv"))).toBe(tv("Show.S01E02.1080p.srt"));
+    expect(subtitlePathFor(tv("Movie (2024).mp4"), { language: "pt-BR" })).toBe(tv("Movie (2024).pt-BR.srt"));
+    expect(subtitlePathFor(tv("Movie.mkv"), { format: "webvtt" })).toBe(tv("Movie.vtt"));
   });
 
   test("untrusted names are made safe", () => {
