@@ -1,5 +1,6 @@
 /** Exit codes. Distinct codes let scripts and agents react without parsing messages. */
-import { ApiError, type ErrorKind, SubsError } from "@subs/core";
+
+import { type ErrorKind, SubsError } from "@subs/core";
 
 export const EXIT = {
   OK: 0,
@@ -29,15 +30,13 @@ export const usageError = (message: string) => new CliError(message, EXIT.USAGE)
 const EXIT_FOR_KIND: Record<ErrorKind, ExitCode> = {
   invalid_input: EXIT.USAGE,
   exists: EXIT.EXISTS,
+  auth: EXIT.AUTH,
+  quota: EXIT.QUOTA,
   failed: EXIT.ERROR,
 };
 
 export function exitCodeFor(err: unknown): ExitCode {
   if (err instanceof CliError) return err.exitCode;
   if (err instanceof SubsError) return EXIT_FOR_KIND[err.kind];
-  if (err instanceof ApiError) {
-    if (err.status === 401 || err.status === 403) return EXIT.AUTH;
-    if (err.isQuota) return EXIT.QUOTA;
-  }
   return EXIT.ERROR;
 }

@@ -1,79 +1,34 @@
 /**
- * Client for the OpenSubtitles.com REST API (https://api.opensubtitles.com/api/v1).
+ * Client for the OpenSubtitles.com REST API (https://api.opensubtitles.com/api/v1): one method
+ * per endpoint, plus `request()`, which adds the key and session, honours the rate limit and
+ * retries once after an expired session or a 429.
  *
- * Request shape, error mapping and the login host allowlist follow the
- * official OpenSubtitles MCP server (github.com/opensubtitles/mcp.opensubtitles.com,
- * MIT License, Copyright (c) 2024 OpenSubtitles).
+ * The request shape follows the official OpenSubtitles MCP server
+ * (github.com/opensubtitles/mcp.opensubtitles.com, MIT License, Copyright (c) 2024 OpenSubtitles).
  */
-import { describeError } from "../../errors";
-import { USER_AGENT } from "../../version";
+
+import { describeError } from "../../../errors";
+import { USER_AGENT } from "../../../version";
+import type { Feature } from "../../provider";
+import { type LoginResult, parseLogin, parseUserInfo, type UserInfo } from "../parse/account";
+import { type DownloadGrant, parseDownloadGrant } from "../parse/download";
+import { parseFeatures } from "../parse/features";
+import { type Language, parseLanguages } from "../parse/languages";
+import { parseSearchPage, type SearchPage } from "../parse/subtitles";
 import {
-  type DownloadGrant,
-  type Feature,
-  type Language,
-  type LoginResult,
-  parseDownloadGrant,
-  parseFeatures,
-  parseLanguages,
-  parseLogin,
-  parseSearchPage,
-  parseUserInfo,
-  type SearchPage,
-  type UserInfo,
-} from "./types";
+  assignedBase,
+  type Credentials,
+  DEFAULT_API_BASE,
+  jwtExpiry,
+  memorySessionStore,
+  type Session,
+  type SessionStore,
+} from "./auth";
+import { ApiError, toApiError } from "./errors";
+import { canonicalQuery, type Params } from "./query";
+import { MAX_RETRY_WAIT_MS, RateLimit, retryAfterMs } from "./rate-limit";
 
 export type FetchFn = (input: string, init?: RequestInit) => Promise<Response>;
-export type Params = Record<string, string | number | boolean | undefined | null>;
-
-export const DEFAULT_API_BASE = "https://api.opensubtitles.com/api/v1";
-
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-    readonly resetTime: string | null = null,
-    /** `remaining` from the error body, when the API sent one (-1 once the quota is used up). */
-    readonly remaining: number | null = null,
-  ) {
-    super(message);
-    this.name = "ApiError";
-  }
-
-  /** 406 means "quota used up" or "invalid file id"; only the first is a quota problem. */
-  get isQuota(): boolean {
-    if (this.status !== 406) return false;
-    if (this.remaining !== null) return this.remaining <= 0;
-    return /quota|allowed|downloaded your|limit/i.test(this.message);
-  }
-}
-
-export interface Session {
-  token: string;
-  /** API base assigned at login (VIP users get their own host), or null for the default. */
-  baseUrl: string | null;
-  expiresAt: number;
-}
-
-export interface SessionStore {
-  load(): Promise<Session | null>;
-  save(session: Session | null): Promise<void>;
-}
-
-export function memorySessionStore(initial: Session | null = null): SessionStore {
-  let current = initial;
-  return {
-    load: async () => current,
-    save: async (session) => {
-      current = session;
-    },
-  };
-}
-
-export interface Credentials {
-  apiKey?: string | null;
-  username?: string | null;
-  password?: string | null;
-}
 
 export interface ClientOptions extends Credentials {
   apiBase?: string;
@@ -93,38 +48,8 @@ export interface DownloadRequest {
   timeshift?: number;
 }
 
-/**
- * Query string in the form the API asks for: keys sorted, values lowercased,
- * empty values dropped, "tt" and leading zeros stripped from ids, "+" for
- * spaces. The API answers any other form with a redirect to this one.
- */
-export function canonicalQuery(params: Params): string {
-  const sp = new URLSearchParams();
-  for (const key of Object.keys(params).toSorted()) {
-    const raw = params[key];
-    if (raw === undefined || raw === null || raw === "") continue;
-    let value = String(raw).toLowerCase();
-    if (key.endsWith("_id") || key === "id") value = value.replace(/^tt/, "").replace(/^0+(?=\d)/, "");
-    sp.append(key, value);
-  }
-  return sp.toString().replace(/%2C/gi, ",");
-}
-
-export function jwtExpiry(token: string): number | null {
-  try {
-    const part = token.split(".")[1];
-    if (!part) return null;
-    const payload = JSON.parse(Buffer.from(part, "base64url").toString("utf8")) as { exp?: unknown };
-    return typeof payload.exp === "number" ? payload.exp * 1000 : null;
-  } catch {
-    return null;
-  }
-}
-
-const OPENSUBTITLES_HOST = /^([a-z0-9-]+\.)*opensubtitles\.com$/;
 const LOGIN_REFRESH_MARGIN_MS = 5 * 60_000;
 const DEFAULT_SESSION_MS = 12 * 3600_000;
-const MAX_RETRY_WAIT_MS = 30_000;
 
 type Method = "GET" | "POST" | "DELETE";
 interface RequestOptions {
@@ -141,8 +66,7 @@ export class OpenSubtitlesClient {
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly log: (message: string) => void;
   private readonly sessions: SessionStore;
-  /** Server-announced request budget (RateLimit-Remaining / RateLimit-Reset). */
-  private rate = { remaining: Number.POSITIVE_INFINITY, resetAt: 0 };
+  private readonly rateLimit: RateLimit;
 
   constructor(private readonly opts: ClientOptions = {}) {
     this.apiBase = (opts.apiBase ?? DEFAULT_API_BASE).replace(/\/+$/, "");
@@ -150,6 +74,7 @@ export class OpenSubtitlesClient {
     this.sleep = opts.sleep ?? ((ms) => Bun.sleep(ms));
     this.log = opts.log ?? (() => {});
     this.sessions = opts.sessions ?? memorySessionStore();
+    this.rateLimit = new RateLimit(this.sleep, this.log);
   }
 
   get hasApiKey(): boolean {
@@ -169,7 +94,7 @@ export class OpenSubtitlesClient {
     const result = parseLogin(raw);
     await this.sessions.save({
       token: result.token,
-      baseUrl: this.assignedBase(result.base_url),
+      baseUrl: assignedBase(result.base_url, this.apiBase),
       expiresAt: jwtExpiry(result.token) ?? Date.now() + DEFAULT_SESSION_MS,
     });
     return result;
@@ -245,16 +170,6 @@ export class OpenSubtitlesClient {
     return this.opts.timeoutMs ?? 20_000;
   }
 
-  /** Credentials only ever go to an opensubtitles.com host, and never when the API base is overridden. */
-  private assignedBase(raw: string | null): string | null {
-    if (!raw || this.apiBase !== DEFAULT_API_BASE) return null;
-    const host = raw
-      .replace(/^https?:\/\//, "")
-      .replace(/[/:].*$/, "")
-      .toLowerCase();
-    return OPENSUBTITLES_HOST.test(host) ? `https://${host}/api/v1` : null;
-  }
-
   private async session(): Promise<Session | null> {
     const stored = await this.sessions.load();
     if (stored && stored.expiresAt - Date.now() > LOGIN_REFRESH_MARGIN_MS) return stored;
@@ -282,7 +197,7 @@ export class OpenSubtitlesClient {
     if (o.body !== undefined) headers["Content-Type"] = "application/json";
     if (session) headers.Authorization = `Bearer ${session.token}`;
 
-    await this.waitForRateLimit();
+    await this.rateLimit.wait();
     let res: Response;
     try {
       res = await this.fetchFn(url, {
@@ -295,7 +210,7 @@ export class OpenSubtitlesClient {
     } catch (err) {
       throw new ApiError(`Could not reach the OpenSubtitles API: ${describeError(err)}.`, 0);
     }
-    this.noteRateLimit(res.headers);
+    this.rateLimit.note(res.headers);
 
     const text = await res.text();
     let json: unknown;
@@ -322,76 +237,5 @@ export class OpenSubtitlesClient {
     }
     if (!res.ok) throw toApiError(res, json, path);
     return json;
-  }
-
-  private async waitForRateLimit(): Promise<void> {
-    const now = Date.now();
-    if (this.rate.remaining <= 0 && this.rate.resetAt > now) {
-      const wait = this.rate.resetAt - now;
-      this.log(`Waiting ${Math.ceil(wait / 1000)} s for the OpenSubtitles rate limit.`);
-      await this.sleep(wait);
-    }
-    if (this.rate.resetAt > Date.now()) this.rate.remaining -= 1;
-  }
-
-  private noteRateLimit(headers: Headers): void {
-    const remaining = Number(headers.get("ratelimit-remaining") ?? NaN);
-    const reset = Number(headers.get("ratelimit-reset") ?? NaN);
-    if (Number.isInteger(remaining) && remaining >= 0 && Number.isFinite(reset) && reset >= 0) {
-      this.rate = { remaining, resetAt: Date.now() + reset * 1000 };
-    }
-  }
-}
-
-function retryAfterMs(headers: Headers): number {
-  for (const name of ["retry-after", "ratelimit-reset"]) {
-    const seconds = Number(headers.get(name) ?? NaN);
-    if (Number.isFinite(seconds) && seconds >= 0) return Math.max(1000, seconds * 1000);
-  }
-  return 1000;
-}
-
-function toApiError(res: Response, json: unknown, path: string): ApiError {
-  const body = (json !== null && typeof json === "object" ? json : {}) as Record<string, unknown>;
-  const apiMessage =
-    typeof body.message === "string"
-      ? body.message
-      : Array.isArray(body.errors)
-        ? body.errors.map(String).join("; ")
-        : res.statusText || `HTTP ${res.status}`;
-  const reset =
-    typeof body.reset_time_utc === "string"
-      ? body.reset_time_utc
-      : typeof body.reset_time === "string"
-        ? body.reset_time
-        : null;
-
-  switch (res.status) {
-    case 401:
-      return new ApiError(
-        path === "/login"
-          ? `OpenSubtitles login failed: ${apiMessage}. Check your username and password with \`subs login\`.`
-          : `Not authorised: ${apiMessage}. Run \`subs login\`.`,
-        401,
-      );
-    case 403:
-      return new ApiError(
-        `Access denied: ${apiMessage}. The API key may be invalid; set it again with \`subs login\` (keys: https://www.opensubtitles.com/consumers).`,
-        403,
-      );
-    case 406: {
-      const remaining = typeof body.remaining === "number" ? body.remaining : null;
-      const quota = remaining !== null ? remaining <= 0 : /quota|allowed|downloaded your|limit/i.test(apiMessage);
-      return new ApiError(`${apiMessage}${quota && reset ? ` (quota resets at ${reset})` : ""}`, 406, reset, remaining);
-    }
-    case 429:
-      return new ApiError(`Too many requests to OpenSubtitles; try again shortly. ${apiMessage}`.trim(), 429, reset);
-    default:
-      if (res.status >= 500)
-        return new ApiError(
-          `OpenSubtitles is temporarily unavailable (HTTP ${res.status}). Try again later.`,
-          res.status,
-        );
-      return new ApiError(`OpenSubtitles API error (HTTP ${res.status}): ${apiMessage}`, res.status);
   }
 }

@@ -47,7 +47,7 @@ export async function searchCommand(ctx: Context, argv: string[]): Promise<numbe
     throw usageError("Give a video file or a title to search for. See `subs search --help`.");
 
   const spec = { ...specFrom(values, ctx.config), ...(await fileOrQuery(target)) };
-  const outcome = await searchSubtitles(ctx.client, spec);
+  const outcome = await searchSubtitles(ctx.provider, spec);
   const limit = intOpt(values.limit, "limit", 1, 250) ?? 20;
   const views = outcome.results.slice(0, limit).map(toView);
 

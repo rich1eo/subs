@@ -1,4 +1,5 @@
 /** Core used directly, the way a UI would: no CLI, no terminal. */
+
 import { beforeEach, describe, expect, test } from "bun:test";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -65,7 +66,7 @@ describe("core without the CLI", () => {
 
   test("refuses to overwrite before spending a download", async () => {
     const video = await makeVideo(media, "Show.S01E02.1080p.WEB.h264-GRP.mkv");
-    const { views } = await findCandidates(core.client, video, spec);
+    const { views } = await findCandidates(core.provider, video, spec);
     const target = join(media, "Show.S01E02.1080p.WEB.h264-GRP.srt");
     await writeFile(target, "mine");
 

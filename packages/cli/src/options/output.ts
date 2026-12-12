@@ -1,4 +1,5 @@
 /** Output options (--encoding, --fps, ...) → core OutputSettings. Used by get and download. */
+
 import { type Config, isValidEncoding, type OutputSettings, SUB_FORMATS } from "@subs/core";
 
 import { usageError } from "../errors";

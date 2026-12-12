@@ -10,16 +10,14 @@ export { VERSION } from "./version";
 
 // Errors: SubsError for what core rejects, ApiError for what OpenSubtitles answers.
 export { describeError, type ErrorKind, SubsError } from "./errors";
-export { ApiError } from "./providers/opensubtitles/client";
+export { ApiError } from "./providers/opensubtitles/api/errors";
 
 // Workflows: what a front end calls.
 export {
-  type Log,
   type Obtained,
   obtainRequestFor,
   obtainSubtitle,
   type OutputSettings,
-  type Quota,
   type Services,
 } from "./workflows/download";
 export { type Candidates, findCandidates, isCached, subtitleTargetFor } from "./workflows/find";
@@ -33,12 +31,16 @@ export {
   runFolderPlan,
 } from "./workflows/folder";
 export { pathExists, type Saved, saveSubtitle, writeSubtitleFile } from "./workflows/save";
+export { type SearchOutcome, type SearchSpec, searchSubtitles } from "./workflows/search";
 export { describeTarget, flags, type ResultView, toView } from "./workflows/view";
-export { type SearchOutcome, type SearchSpec, searchSubtitles, type Tristate } from "./providers/opensubtitles/search";
-export type { Ranked } from "./providers/opensubtitles/rank";
+export type { Ranked } from "./providers/rank";
+
+// Provider types a front end names. `Core.provider` carries the full contract (providers/provider.ts).
+export type { Log, Quota, Tristate } from "./providers/provider";
 
 // Settings and saved secrets.
-export { type Config, CONFIG_KEYS, type ConfigKey, DEFAULT_CONFIG, parseLanguageList } from "./storage/settings";
+export { CONFIG_KEYS, type ConfigKey, parseLanguageList } from "./storage/config-keys";
+export { type Config, DEFAULT_CONFIG } from "./storage/settings";
 export { memoryStore, type ResolvedCredentials, SECRET, type SecretStore } from "./storage/secrets";
 export type { SubtitleCache } from "./storage/cache";
 
@@ -47,4 +49,5 @@ export { isValidEncoding } from "./media/encoding";
 export { extensionForFormat, sanitizeFileName, SUB_FORMATS } from "./media/naming";
 
 // Types that appear in the signatures above.
-export type { Credentials, FetchFn, OpenSubtitlesClient } from "./providers/opensubtitles/client";
+export type { Credentials } from "./providers/opensubtitles/api/auth";
+export type { FetchFn, OpenSubtitlesClient } from "./providers/opensubtitles/api/client";

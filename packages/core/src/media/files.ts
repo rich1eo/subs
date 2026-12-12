@@ -1,4 +1,5 @@
 /** Reading folders: the videos in one, and the subtitles already next to a video. */
+
 import { readdir } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 

@@ -1,8 +1,11 @@
 #!/usr/bin/env bun
 /** subs: search and download subtitles from OpenSubtitles.com, ready for a TV player. */
+
 import { ApiError, describeError, SubsError, VERSION } from "@subs/core";
 
-import { loginCommand, logoutCommand, quotaCommand } from "./commands/account";
+import { loginCommand } from "./commands/account/login";
+import { logoutCommand } from "./commands/account/logout";
+import { quotaCommand } from "./commands/account/quota";
 import { configCommand } from "./commands/config";
 import { downloadCommand } from "./commands/download";
 import { getCommand } from "./commands/get";

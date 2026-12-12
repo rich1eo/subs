@@ -1,4 +1,5 @@
 /** What a command gets: the shared core plus the terminal. Tests replace any part of it. */
+
 import { type Core, type CoreOptions, createCore } from "@subs/core";
 
 import { type Io, processIo } from "./io";

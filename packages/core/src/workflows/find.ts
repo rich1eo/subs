@@ -1,9 +1,11 @@
-import { subtitlePathFor } from "../media/naming";
 /** Finding and placing a subtitle for one video file. */
-import type { OpenSubtitlesClient } from "../providers/opensubtitles/client";
-import { type SearchOutcome, type SearchSpec, searchSubtitles } from "../providers/opensubtitles/search";
+
+import { subtitlePathFor } from "../media/naming";
+import type { SubtitleProvider } from "../providers/provider";
+import { requestKey } from "../providers/provider";
 import type { SubtitleCache } from "../storage/cache";
-import { cacheKey, obtainRequestFor, type OutputSettings } from "./download";
+import { obtainRequestFor, type OutputSettings } from "./download";
+import { type SearchOutcome, type SearchSpec, searchSubtitles } from "./search";
 import { type ResultView, toView } from "./view";
 
 export interface Candidates {
@@ -17,11 +19,11 @@ export interface Candidates {
  * they can't be paired with one video file. Free: uses no downloads.
  */
 export async function findCandidates(
-  client: OpenSubtitlesClient,
+  provider: SubtitleProvider,
   video: string,
   spec: Omit<SearchSpec, "query" | "file">,
 ): Promise<Candidates> {
-  const outcome = await searchSubtitles(client, { ...spec, file: video });
+  const outcome = await searchSubtitles(provider, { ...spec, file: video });
   const single = outcome.results.filter((r) => r.subtitle.files.length === 1);
   return { outcome, views: single.map(toView) };
 }
@@ -37,5 +39,5 @@ export function subtitleTargetFor(
 
 /** True when this subtitle, with these output settings, was downloaded before, so getting it again is free. */
 export function isCached(cache: SubtitleCache, choice: ResultView, output: OutputSettings): Promise<boolean> {
-  return cache.hasFile(cacheKey(obtainRequestFor(choice.file_id, output)));
+  return cache.hasFile(requestKey(obtainRequestFor(choice.file_id, output)));
 }

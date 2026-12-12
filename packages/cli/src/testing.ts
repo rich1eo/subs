@@ -1,4 +1,5 @@
 /** Run the CLI in-process against a mocked API, with a fake terminal. */
+
 import { type FetchFn, memoryStore, type SecretStore } from "@subs/core";
 
 import { main } from "./cli";

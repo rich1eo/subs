@@ -1,0 +1,401 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`--json output search <video> 1`] = `
+"{
+  "query": {
+    "languages": "de,en",
+    "order_by": "download_count",
+    "order_direction": "desc",
+    "ai_translated": "exclude",
+    "parent_feature_id": 100,
+    "season_number": 1,
+    "episode_number": 2
+  },
+  "guessed": {
+    "title": "Show",
+    "year": null,
+    "season": 1,
+    "episode": 2,
+    "type": "episode",
+    "release_group": "GRP",
+    "release_name": "Show.S01E02.1080p.WEB.h264-GRP"
+  },
+  "moviehash": "107c5733b986e715",
+  "resolved_feature": {
+    "feature_id": 100,
+    "type": "tvshow",
+    "title": "Show",
+    "original_title": null,
+    "year": 2020,
+    "imdb_id": null,
+    "tmdb_id": null,
+    "subtitles_count": 50
+  },
+  "total_count": 2,
+  "returned": 2,
+  "results": [
+    {
+      "rank": 1,
+      "file_id": 22,
+      "subtitle_id": "s2",
+      "language": "en",
+      "release": "Show.S01E02.1080p.WEB.h264-GRP",
+      "file_name": "Show.S01E02.1080p.WEB.h264-GRP",
+      "files": 1,
+      "downloads": 300,
+      "rating": 0,
+      "votes": 0,
+      "hash_match": false,
+      "hearing_impaired": false,
+      "trusted": true,
+      "ai_translated": false,
+      "machine_translated": false,
+      "fps": 23.976,
+      "uploaded": "2025-01-02",
+      "uploader": "someone",
+      "title": "Show",
+      "year": 2024,
+      "season": 1,
+      "episode": 2,
+      "url": "https://www.opensubtitles.com/en/subtitles/s2",
+      "score": 442.4
+    },
+    {
+      "rank": 2,
+      "file_id": 11,
+      "subtitle_id": "s1",
+      "language": "en",
+      "release": "Show.S01E02.720p.HDTV.x264-OTHER",
+      "file_name": "Show.S01E02.720p.HDTV.x264-OTHER",
+      "files": 1,
+      "downloads": 5000,
+      "rating": 0,
+      "votes": 0,
+      "hash_match": false,
+      "hearing_impaired": false,
+      "trusted": false,
+      "ai_translated": false,
+      "machine_translated": false,
+      "fps": 23.976,
+      "uploaded": "2025-01-02",
+      "uploader": "someone",
+      "title": "Show",
+      "year": 2024,
+      "season": 1,
+      "episode": 2,
+      "url": "https://www.opensubtitles.com/en/subtitles/s1",
+      "score": 241.1
+    }
+  ],
+  "notes": []
+}"
+`;
+
+exports[`--json output get <video> --yes, then again from the cache 1`] = `
+"{
+  "status": "saved",
+  "video": "<media>/Show.S01E02.1080p.WEB.h264-GRP.mkv",
+  "subtitle": {
+    "rank": 1,
+    "file_id": 22,
+    "subtitle_id": "s2",
+    "language": "en",
+    "release": "Show.S01E02.1080p.WEB.h264-GRP",
+    "file_name": "Show.S01E02.1080p.WEB.h264-GRP",
+    "files": 1,
+    "downloads": 300,
+    "rating": 0,
+    "votes": 0,
+    "hash_match": false,
+    "hearing_impaired": false,
+    "trusted": true,
+    "ai_translated": false,
+    "machine_translated": false,
+    "fps": 23.976,
+    "uploaded": "2025-01-02",
+    "uploader": "someone",
+    "title": "Show",
+    "year": 2024,
+    "season": 1,
+    "episode": 2,
+    "url": "https://www.opensubtitles.com/en/subtitles/s2",
+    "score": 442.4
+  },
+  "saved_to": "<media>/Show.S01E02.1080p.WEB.h264-GRP.srt",
+  "from_cache": false,
+  "encoding": {
+    "source": null,
+    "output": "unchanged",
+    "lossy": false
+  },
+  "quota": {
+    "remaining": 9,
+    "requests": 1,
+    "reset_time": "23 hours",
+    "reset_time_utc": "2026-12-13T12:00:00.000Z"
+  }
+}"
+`;
+
+exports[`--json output get <video> --yes, then again from the cache 2`] = `
+"{
+  "status": "saved",
+  "video": "<media>/Show.S01E02.1080p.WEB.h264-GRP.mkv",
+  "subtitle": {
+    "rank": 1,
+    "file_id": 22,
+    "subtitle_id": "s2",
+    "language": "en",
+    "release": "Show.S01E02.1080p.WEB.h264-GRP",
+    "file_name": "Show.S01E02.1080p.WEB.h264-GRP",
+    "files": 1,
+    "downloads": 300,
+    "rating": 0,
+    "votes": 0,
+    "hash_match": false,
+    "hearing_impaired": false,
+    "trusted": true,
+    "ai_translated": false,
+    "machine_translated": false,
+    "fps": 23.976,
+    "uploaded": "2025-01-02",
+    "uploader": "someone",
+    "title": "Show",
+    "year": 2024,
+    "season": 1,
+    "episode": 2,
+    "url": "https://www.opensubtitles.com/en/subtitles/s2",
+    "score": 442.4
+  },
+  "saved_to": "<media>/Show.S01E02.1080p.WEB.h264-GRP.srt",
+  "from_cache": true,
+  "encoding": {
+    "source": null,
+    "output": "unchanged",
+    "lossy": false
+  },
+  "quota": null
+}"
+`;
+
+exports[`--json output get <folder> --dry-run, then --yes 1`] = `
+"{
+  "status": "dry_run",
+  "folder": "<media>",
+  "remaining_downloads": null,
+  "items": [
+    {
+      "video": "<media>/Show.S01E02.1080p.WEB.h264-GRP.mkv",
+      "status": "planned",
+      "choice": {
+        "rank": 1,
+        "file_id": 22,
+        "subtitle_id": "s2",
+        "language": "en",
+        "release": "Show.S01E02.1080p.WEB.h264-GRP",
+        "file_name": "Show.S01E02.1080p.WEB.h264-GRP",
+        "files": 1,
+        "downloads": 300,
+        "rating": 0,
+        "votes": 0,
+        "hash_match": false,
+        "hearing_impaired": false,
+        "trusted": true,
+        "ai_translated": false,
+        "machine_translated": false,
+        "fps": 23.976,
+        "uploaded": "2025-01-02",
+        "uploader": "someone",
+        "title": "Show",
+        "year": 2024,
+        "season": 1,
+        "episode": 2,
+        "url": "https://www.opensubtitles.com/en/subtitles/s2",
+        "score": 442.4
+      },
+      "target": "<media>/Show.S01E02.1080p.WEB.h264-GRP.srt",
+      "cached": false
+    },
+    {
+      "video": "<media>/Show.S01E03.1080p.WEB.h264-GRP.mkv",
+      "status": "planned",
+      "choice": {
+        "rank": 1,
+        "file_id": 22,
+        "subtitle_id": "s2",
+        "language": "en",
+        "release": "Show.S01E02.1080p.WEB.h264-GRP",
+        "file_name": "Show.S01E02.1080p.WEB.h264-GRP",
+        "files": 1,
+        "downloads": 300,
+        "rating": 0,
+        "votes": 0,
+        "hash_match": false,
+        "hearing_impaired": false,
+        "trusted": true,
+        "ai_translated": false,
+        "machine_translated": false,
+        "fps": 23.976,
+        "uploaded": "2025-01-02",
+        "uploader": "someone",
+        "title": "Show",
+        "year": 2024,
+        "season": 1,
+        "episode": 2,
+        "url": "https://www.opensubtitles.com/en/subtitles/s2",
+        "score": 345.3
+      },
+      "target": "<media>/Show.S01E03.1080p.WEB.h264-GRP.srt",
+      "cached": false
+    }
+  ]
+}"
+`;
+
+exports[`--json output get <folder> --dry-run, then --yes 2`] = `
+"{
+  "status": "done",
+  "folder": "<media>",
+  "quota": {
+    "remaining": 9,
+    "requests": 1,
+    "reset_time": "23 hours",
+    "reset_time_utc": "2026-12-13T12:00:00.000Z"
+  },
+  "items": [
+    {
+      "video": "<media>/Show.S01E02.1080p.WEB.h264-GRP.mkv",
+      "status": "saved",
+      "choice": {
+        "rank": 1,
+        "file_id": 22,
+        "subtitle_id": "s2",
+        "language": "en",
+        "release": "Show.S01E02.1080p.WEB.h264-GRP",
+        "file_name": "Show.S01E02.1080p.WEB.h264-GRP",
+        "files": 1,
+        "downloads": 300,
+        "rating": 0,
+        "votes": 0,
+        "hash_match": false,
+        "hearing_impaired": false,
+        "trusted": true,
+        "ai_translated": false,
+        "machine_translated": false,
+        "fps": 23.976,
+        "uploaded": "2025-01-02",
+        "uploader": "someone",
+        "title": "Show",
+        "year": 2024,
+        "season": 1,
+        "episode": 2,
+        "url": "https://www.opensubtitles.com/en/subtitles/s2",
+        "score": 442.4
+      },
+      "target": "<media>/Show.S01E02.1080p.WEB.h264-GRP.srt",
+      "cached": false,
+      "saved": {
+        "saved_to": "<media>/Show.S01E02.1080p.WEB.h264-GRP.srt",
+        "from_cache": false,
+        "encoding": {
+          "source": null,
+          "output": "unchanged",
+          "lossy": false
+        },
+        "quota": {
+          "remaining": 9,
+          "requests": 1,
+          "reset_time": "23 hours",
+          "reset_time_utc": "2026-12-13T12:00:00.000Z"
+        }
+      }
+    },
+    {
+      "video": "<media>/Show.S01E03.1080p.WEB.h264-GRP.mkv",
+      "status": "saved",
+      "choice": {
+        "rank": 1,
+        "file_id": 22,
+        "subtitle_id": "s2",
+        "language": "en",
+        "release": "Show.S01E02.1080p.WEB.h264-GRP",
+        "file_name": "Show.S01E02.1080p.WEB.h264-GRP",
+        "files": 1,
+        "downloads": 300,
+        "rating": 0,
+        "votes": 0,
+        "hash_match": false,
+        "hearing_impaired": false,
+        "trusted": true,
+        "ai_translated": false,
+        "machine_translated": false,
+        "fps": 23.976,
+        "uploaded": "2025-01-02",
+        "uploader": "someone",
+        "title": "Show",
+        "year": 2024,
+        "season": 1,
+        "episode": 2,
+        "url": "https://www.opensubtitles.com/en/subtitles/s2",
+        "score": 345.3
+      },
+      "target": "<media>/Show.S01E03.1080p.WEB.h264-GRP.srt",
+      "cached": false,
+      "saved": {
+        "saved_to": "<media>/Show.S01E03.1080p.WEB.h264-GRP.srt",
+        "from_cache": true,
+        "encoding": {
+          "source": null,
+          "output": "unchanged",
+          "lossy": false
+        },
+        "quota": null
+      }
+    }
+  ]
+}"
+`;
+
+exports[`--json output download <file_id> 1`] = `
+"{
+  "status": "saved",
+  "file_id": 22,
+  "saved_to": "<media>/Release.22.srt",
+  "from_cache": false,
+  "encoding": {
+    "source": null,
+    "output": "unchanged",
+    "lossy": false
+  },
+  "quota": {
+    "remaining": 9,
+    "requests": 1,
+    "reset_time": "23 hours",
+    "reset_time_utc": "2026-12-13T12:00:00.000Z"
+  }
+}"
+`;
+
+exports[`--json output an API problem: exit code, HTTP status and reset time 1`] = `
+"{
+  "status": "error",
+  "error": {
+    "message": "You have downloaded your allowed 10 subtitles for 24h. (quota resets at 2026-12-13T10:00:00.000Z)",
+    "exit_code": 5,
+    "http_status": 406,
+    "reset_time": "2026-12-13T10:00:00.000Z"
+  }
+}"
+`;
+
+exports[`--json output no API key 1`] = `
+"{
+  "status": "error",
+  "error": {
+    "message": "No OpenSubtitles API key. Create a free one at https://www.opensubtitles.com/consumers, then run \`subs login\` (or set OPENSUBTITLES_API_KEY).",
+    "exit_code": 6,
+    "http_status": 403,
+    "reset_time": null
+  }
+}"
+`;

@@ -3,7 +3,8 @@
  * (macOS Keychain via Bun.secrets). SUBS_NO_KEYCHAIN=1 keeps everything in
  * memory, for tests and scripted runs.
  */
-import type { Credentials, Session, SessionStore } from "../providers/opensubtitles/client";
+
+import type { Credentials, Session, SessionStore } from "../providers/opensubtitles/api/auth";
 
 export interface SecretStore {
   readonly kind: "keychain" | "memory";

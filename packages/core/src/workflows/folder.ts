@@ -1,13 +1,14 @@
 /** Subtitles for every video in a folder: plan first (free), then download within today's quota. */
+
 import { basename } from "node:path";
 
 import { describeError, SubsError } from "../errors";
 import { existingSubtitles, findVideos } from "../media/files";
-import { ApiError } from "../providers/opensubtitles/client";
-import type { SearchSpec } from "../providers/opensubtitles/search";
-import type { Log, OutputSettings, Quota, Services } from "./download";
+import type { Log, Quota } from "../providers/provider";
+import type { OutputSettings, Services } from "./download";
 import { findCandidates, isCached, subtitleTargetFor } from "./find";
 import { type Saved, saveSubtitle } from "./save";
+import type { SearchSpec } from "./search";
 import type { ResultView } from "./view";
 
 export type ItemStatus = "planned" | "saved" | "skipped" | "not_found" | "error" | "deferred" | "quota_exhausted";
@@ -57,7 +58,7 @@ export async function planFolder(services: Services, dir: string, o: FolderOptio
       continue;
     }
     try {
-      const { views } = await findCandidates(services.client, video, o.spec);
+      const { views } = await findCandidates(services.provider, video, o.spec);
       const choice = views[0];
       if (!choice) {
         items.push({ video, status: "not_found" });
@@ -71,8 +72,7 @@ export async function planFolder(services: Services, dir: string, o: FolderOptio
         cached: await isCached(services.cache, choice, o.output),
       });
     } catch (err) {
-      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) throw err;
-      if (err instanceof SubsError && err.kind === "invalid_input") throw err;
+      if (err instanceof SubsError && (err.kind === "auth" || err.kind === "invalid_input")) throw err;
       items.push({ video, status: "error", error: describeError(err) });
     }
   }
@@ -80,8 +80,7 @@ export async function planFolder(services: Services, dir: string, o: FolderOptio
   const planned = items.filter((i) => i.status === "planned");
   const needed = planned.filter((i) => !i.cached).length;
   let remaining: number | null = null;
-  if (needed > 0 && services.client.canLogin)
-    remaining = (await services.client.userInfo().catch(() => null))?.remaining_downloads ?? null;
+  if (needed > 0) remaining = await services.provider.remainingDownloads();
   if (remaining !== null && needed > remaining) {
     let allowance = remaining;
     for (const item of planned) {
@@ -126,7 +125,7 @@ export async function runFolderPlan(
       item.status = "saved";
       quota = item.saved.quota ?? quota;
     } catch (err) {
-      if (err instanceof ApiError && err.isQuota) {
+      if (err instanceof SubsError && err.kind === "quota") {
         quotaHit = true;
         item.status = "quota_exhausted";
         item.error = err.message;

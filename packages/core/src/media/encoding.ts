@@ -3,6 +3,7 @@
  * formatting tags. With the defaults (encoding "keep", tags kept) the bytes are
  * written exactly as OpenSubtitles sent them.
  */
+
 import chardet from "chardet";
 import iconv from "iconv-lite";
 

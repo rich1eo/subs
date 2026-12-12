@@ -1,4 +1,5 @@
 /** Options every command has, and parsers for option values. Bad values are usage errors (exit 2). */
+
 import { describeError } from "@subs/core";
 
 import { usageError } from "../errors";

@@ -1,4 +1,5 @@
 /** `subs get`: arguments and help; the work is in video.ts (one file) and folder.ts. */
+
 import { stat } from "node:fs/promises";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";

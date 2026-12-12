@@ -1,5 +1,6 @@
 /** A flat, display-ready view of one ranked subtitle: what `--json` prints and what any UI lists. */
-import type { Ranked } from "../providers/opensubtitles/rank";
+
+import type { Ranked } from "../providers/rank";
 
 export interface ResultView {
   rank: number;

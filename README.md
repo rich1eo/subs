@@ -96,26 +96,36 @@ A Bun workspace with two packages. The tools (formatter, linter, TypeScript, tes
 ```
 packages/core/src/              @subs/core: no terminal code; a UI would use this package
   index.ts                      the public API: front ends import only what it lists
-  create-core.ts                createCore(): settings, cache, secrets and API client in one object
-  errors.ts  version.ts  testing.ts (mock API for tests, imported as @subs/core/testing)
+  create-core.ts                createCore(): settings, cache, secrets, API client and provider in one object
+  errors.ts  version.ts
+  testing/                      test helpers, imported as @subs/core/testing: temp files, fixtures,
+                                mock API, fake provider
   media/                        the user's files, no network: hash, filename parsing,
                                 video/subtitle naming, folder scanning, encodings and tags
-  providers/opensubtitles/      the OpenSubtitles API: client, response parsing, query building,
-                                ranking
-  storage/                      what persists between runs: settings, Keychain secrets, download cache
-  workflows/                    what a front end calls: download (quota-safe), find, save, folder, view
+  providers/provider.ts         the provider contract the workflows use: subtitle model, query,
+                                download, quota
+  providers/rank.ts             ranking results against the video
+  providers/opensubtitles/      OpenSubtitles.com as a provider (provider.ts: download links, quota)
+    api/                        the REST client: client, errors, query strings, auth and session,
+                                rate limit
+    parse/                      lenient response parsing, one file per endpoint
+    search/                     hash and title search, title resolution, result pages
+  storage/                      what persists between runs: paths, settings, `config set` keys,
+                                Keychain secrets, download cache
+  workflows/                    what a front end calls: search, download (quota-safe), find, save, folder, view
 packages/cli/src/               @subs/cli: the `subs` command
   cli.ts                        entry point: picks the command, maps errors to exit codes
   context.ts  errors.ts  io.ts  format.ts  testing.ts
   options/                      flag groups with their help text and parsers: filters, output, values
-  commands/                     one file per command; `get/` is a folder (index, video, folder, shared)
+  commands/                     one file per command; `get/` (index, video, folder, shared) and
+                                `account/` (login, logout, quota) are folders
 ```
 
-Imports between core folders go one way only: `workflows` → `storage` → `providers` → `media`. Tests sit next to the code in `__tests__/` folders (fixtures in `__tests__/fixtures/`).
+Imports between core folders go one way only: `workflows` → `storage` → `providers` → `media`. Inside `providers/opensubtitles/`, `parse/` imports neither `api/` nor `search/`, and `api/` doesn't import `search/`. Tests sit next to the code in `__tests__/` folders (fixtures in `__tests__/fixtures/`).
 
-The `providers/` folder is where a second subtitle site would go, but the abstraction isn't there yet: `workflows/`, `storage/secrets.ts` and `create-core.ts` still use OpenSubtitles types directly (`file_id`, download quota and links, the API client). Adding a site starts with a site-neutral subtitle model and a provider interface that `workflows/` calls.
+Workflows reach OpenSubtitles only through `SubtitleProvider` (`providers/provider.ts`): search, download, and downloads left today. The contract follows OpenSubtitles' own model (numeric file ids, features, hash matches, a daily quota). OpenSubtitles-specific details stay in its folder, such as reusing a download link that was obtained but never fetched. The account commands (`login`, `logout`, `quota`), the folder plan's "not logged in" hint and `storage/secrets.ts` still use the OpenSubtitles client and session types directly.
 
-Core never prints, prompts or exits. It reports through return values, `log` callbacks and errors with a `kind` (`SubsError`, `ApiError`), and each front end decides how to show them. A UI added later would sit next to the CLI as `packages/<name>` and depend on `@subs/core`. Core runs on Bun because it reads video files, uses the disk cache and uses `Bun.secrets`. So a web UI needs a small Bun server in front of it (browser code can't import it directly); a desktop app runs it in its Bun process. A UI would share settings and the download cache with the CLI, so nothing is downloaded twice. Whether it can read the CLI's Keychain entries depends on how it is packaged (macOS ties an entry to the program that saved it), and that is untested.
+Core never prints, prompts or exits. It reports through return values, `log` callbacks and errors with a `kind` (`SubsError`; `ApiError` is one that also carries the HTTP status), and each front end decides how to show them. A UI added later would sit next to the CLI as `packages/<name>` and depend on `@subs/core`. Core runs on Bun because it reads video files, uses the disk cache and uses `Bun.secrets`. So a web UI needs a small Bun server in front of it (browser code can't import it directly); a desktop app runs it in its Bun process. A UI would share settings and the download cache with the CLI, so nothing is downloaded twice. Whether it can read the CLI's Keychain entries depends on how it is packaged (macOS ties an entry to the program that saved it), and that is untested.
 
 ## Credits and licences
 

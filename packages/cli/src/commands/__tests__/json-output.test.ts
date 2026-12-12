@@ -1,0 +1,109 @@
+/**
+ * The --json output is a contract for scripts and agents. These snapshots pin its exact
+ * shape; a change here must be deliberate (update with `bun test --update-snapshots`).
+ */
+
+import { beforeEach, describe, expect, test } from "bun:test";
+
+import { makeVideo, mockApi, subRecord, tempDir } from "@subs/core/testing";
+
+import { run } from "../../testing";
+
+let dirs: { config: string; cache: string };
+let media: string;
+
+beforeEach(async () => {
+  dirs = { config: await tempDir("subs-config-"), cache: await tempDir("subs-cache-") };
+  media = await tempDir("subs-media-");
+});
+
+/** Replace the temporary folders, which change on every run, with fixed names. */
+const stable = (text: string) =>
+  text.replaceAll(media, "<media>").replaceAll(dirs.cache, "<cache>").replaceAll(dirs.config, "<config>");
+
+function api() {
+  return mockApi({
+    features: [
+      {
+        id: "100",
+        type: "feature",
+        attributes: { feature_id: "100", feature_type: "Tvshow", title: "Show", year: "2020", subtitles_count: 50 },
+      },
+    ],
+    subtitles: [
+      subRecord({
+        id: "s1",
+        fileId: 11,
+        release: "Show.S01E02.720p.HDTV.x264-OTHER",
+        downloads: 5000,
+        parentTitle: "Show",
+        season: 1,
+        episode: 2,
+      }),
+      subRecord({
+        id: "s2",
+        fileId: 22,
+        release: "Show.S01E02.1080p.WEB.h264-GRP",
+        downloads: 300,
+        parentTitle: "Show",
+        season: 1,
+        episode: 2,
+        trusted: true,
+      }),
+    ],
+  });
+}
+
+describe("--json output", () => {
+  test("search <video>", async () => {
+    const video = await makeVideo(media, "Show.S01E02.1080p.WEB.h264-GRP.mkv");
+    const r = await run(["search", video, "--lang", "en,de", "--json"], { fetch: api().fetch, dirs });
+    expect(r.code).toBe(0);
+    expect(stable(r.stdout)).toMatchSnapshot();
+  });
+
+  test("get <video> --yes, then again from the cache", async () => {
+    const video = await makeVideo(media, "Show.S01E02.1080p.WEB.h264-GRP.mkv");
+    const a = api();
+    const first = await run(["get", video, "--lang", "en", "--yes", "--json"], { fetch: a.fetch, dirs });
+    const again = await run(["get", video, "--lang", "en", "--yes", "--force", "--json"], { fetch: a.fetch, dirs });
+    expect([first.code, again.code]).toEqual([0, 0]);
+    expect(stable(first.stdout)).toMatchSnapshot();
+    expect(stable(again.stdout)).toMatchSnapshot();
+  });
+
+  test("get <folder> --dry-run, then --yes", async () => {
+    await makeVideo(media, "Show.S01E02.1080p.WEB.h264-GRP.mkv", 1);
+    await makeVideo(media, "Show.S01E03.1080p.WEB.h264-GRP.mkv", 2);
+    const a = api();
+    const plan = await run(["get", media, "--lang", "en", "--dry-run", "--json"], { fetch: a.fetch, dirs });
+    const done = await run(["get", media, "--lang", "en", "--yes", "--json"], { fetch: a.fetch, dirs });
+    expect([plan.code, done.code]).toEqual([0, 0]);
+    expect(stable(plan.stdout)).toMatchSnapshot();
+    expect(stable(done.stdout)).toMatchSnapshot();
+  });
+
+  test("download <file_id>", async () => {
+    const r = await run(["download", "22", "-o", `${media}/`, "--json"], { fetch: api().fetch, dirs });
+    expect(r.code).toBe(0);
+    expect(stable(r.stdout)).toMatchSnapshot();
+  });
+
+  test("an API problem: exit code, HTTP status and reset time", async () => {
+    const a = api();
+    a.state.remaining = 0;
+    const r = await run(["download", "22", "-o", `${media}/`, "--json"], { fetch: a.fetch, dirs });
+    expect(r.code).toBe(5);
+    expect(stable(r.stdout)).toMatchSnapshot();
+  });
+
+  test("no API key", async () => {
+    const r = await run(["search", "Show", "--lang", "en", "--json"], {
+      fetch: api().fetch,
+      dirs,
+      env: { OPENSUBTITLES_API_KEY: "" },
+    });
+    expect(r.code).toBe(6);
+    expect(stable(r.stdout)).toMatchSnapshot();
+  });
+});

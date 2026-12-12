@@ -1,4 +1,5 @@
 /** Terminal rendering of result views. */
+
 import { flags, type ResultView } from "@subs/core";
 
 export const FLAGS_LEGEND =

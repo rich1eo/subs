@@ -1,4 +1,5 @@
 /** `subs get <video>`: find candidates, choose one (prompt, --pick or --yes), save it next to the video. */
+
 import { basename } from "node:path";
 
 import { describeTarget, findCandidates, isCached, pathExists, type ResultView } from "@subs/core";
@@ -11,7 +12,7 @@ import { describeChoice, type GetOptions, quotaLine, save, targetFor } from "./s
 
 export async function getVideo(ctx: Context, video: string, o: GetOptions): Promise<number> {
   const { io } = ctx;
-  const { outcome, views } = await findCandidates(ctx.client, video, o.spec);
+  const { outcome, views } = await findCandidates(ctx.provider, video, o.spec);
   if (!o.json) for (const note of outcome.notes) io.err(note);
 
   if (views.length === 0) {

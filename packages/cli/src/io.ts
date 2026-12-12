@@ -1,4 +1,5 @@
 /** Terminal input/output. Results go to stdout; progress, prompts and warnings go to stderr. */
+
 import { createInterface } from "node:readline/promises";
 
 import { CliError, EXIT } from "./errors";

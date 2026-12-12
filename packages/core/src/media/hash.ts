@@ -3,6 +3,7 @@
  * 64 KiB read as little-endian uint64 words, summed modulo 2^64, written as
  * 16 hex digits. See https://github.com/opensubtitles/oshash.
  */
+
 import { stat } from "node:fs/promises";
 
 export const HASH_CHUNK = 65536;

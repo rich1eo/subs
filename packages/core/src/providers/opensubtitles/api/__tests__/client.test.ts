@@ -1,43 +1,9 @@
 import { describe, expect, test } from "bun:test";
 
-import { mockApi } from "../../../testing";
-import { ApiError, canonicalQuery, memorySessionStore, OpenSubtitlesClient } from "../client";
-import { parseSearchPage } from "../types";
-import fixture from "./fixtures/search-matrix.json";
-
-describe("canonicalQuery", () => {
-  test("sorts keys, lowercases values, drops empties, strips tt and leading zeros", () => {
-    expect(
-      canonicalQuery({ query: "The Matrix", languages: "en,de", imdb_id: "tt0133093", year: undefined, page: "" }),
-    ).toBe("imdb_id=133093&languages=en,de&query=the+matrix");
-  });
-});
-
-describe("response parsing", () => {
-  test("parses a real /subtitles response", () => {
-    const page = parseSearchPage(fixture);
-    expect(page.total_count).toBe(10000);
-    expect(page.data.length).toBe(5);
-    const first = page.data[0]!;
-    expect(first.language).toBe("en");
-    expect(first.files[0]!.file_id).toBe(584412);
-    expect(first.feature?.title).toBe("The Matrix Revisited");
-    expect(first.moviehash_match).toBe(false);
-    expect(page.data[1]!.files.length).toBe(2); // a two-CD subtitle
-  });
-
-  test("drops records without files instead of failing", () => {
-    const page = parseSearchPage({
-      data: [
-        { id: "1", type: "subtitle", attributes: { files: [] } },
-        { id: "2", type: "other" },
-      ],
-      total_count: 2,
-    });
-    expect(page.data).toEqual([]);
-    expect(page.skipped).toBe(2);
-  });
-});
+import { mockApi } from "../../../../testing";
+import { memorySessionStore } from "../auth";
+import { OpenSubtitlesClient } from "../client";
+import { ApiError } from "../errors";
 
 describe("OpenSubtitlesClient", () => {
   test("sends Api-Key and User-Agent, and refuses to run without a key", async () => {

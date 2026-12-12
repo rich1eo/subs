@@ -1,12 +1,17 @@
 /**
- * Everything a front end needs, built once: settings, the download cache, saved secrets and
- * an API client. Front ends on the same machine share the settings and the cache, so a
+ * Everything a front end needs, built once: settings, the download cache, saved secrets, the
+ * OpenSubtitles API client (for account commands) and the subtitle provider the workflows use. Front ends on the same machine share the settings and the cache, so a
  * subtitle downloaded by one is free for the other. Tests replace any part of it.
  */
+
 import { join } from "node:path";
 
-import { type Credentials, type FetchFn, OpenSubtitlesClient } from "./providers/opensubtitles/client";
+import type { Credentials } from "./providers/opensubtitles/api/auth";
+import { type FetchFn, OpenSubtitlesClient } from "./providers/opensubtitles/api/client";
+import { createOpenSubtitlesProvider } from "./providers/opensubtitles/provider";
+import type { SubtitleProvider } from "./providers/provider";
 import { SubtitleCache } from "./storage/cache";
+import { cacheDir, configDir } from "./storage/paths";
 import {
   keychainStore,
   memoryStore,
@@ -15,7 +20,7 @@ import {
   type SecretStore,
   sessionStoreFrom,
 } from "./storage/secrets";
-import { cacheDir, type Config, configDir, loadConfig, saveConfig } from "./storage/settings";
+import { type Config, loadConfig, saveConfig } from "./storage/settings";
 
 export interface Core {
   env: Record<string, string | undefined>;
@@ -25,8 +30,11 @@ export interface Core {
   cache: SubtitleCache;
   secrets: SecretStore;
   credentials: ResolvedCredentials;
+  /** The OpenSubtitles account: login, logout, quota. */
   client: OpenSubtitlesClient;
   createClient(credentials: Credentials): OpenSubtitlesClient;
+  /** Where workflows search and download. */
+  provider: SubtitleProvider;
 }
 
 export interface CoreOptions {
@@ -54,15 +62,18 @@ export async function createCore(o: CoreOptions = {}): Promise<Core> {
       sessions,
       log: o.log,
     });
+  const cache = new SubtitleCache(cacheDir(env));
+  const client = createClient(credentials);
   return {
     env,
     config,
     configPath,
     saveConfig: (c) => saveConfig(configPath, c),
-    cache: new SubtitleCache(cacheDir(env)),
+    cache,
     secrets,
     credentials,
-    client: createClient(credentials),
+    client,
     createClient,
+    provider: createOpenSubtitlesProvider(client, cache.store("grants")),
   };
 }

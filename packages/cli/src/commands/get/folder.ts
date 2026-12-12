@@ -1,4 +1,5 @@
 /** `subs get <folder>`: show the plan, confirm, then download within today's quota. */
+
 import { basename } from "node:path";
 
 import { type FolderItem, type FolderPlan, type ItemStatus, planFolder, runFolderPlan } from "@subs/core";

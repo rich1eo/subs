@@ -5,7 +5,8 @@
  * (github.com/opensubtitles/mcp.opensubtitles.com, src/results.ts),
  * MIT License, Copyright (c) 2024 OpenSubtitles.
  */
-import type { Feature, FeatureType, Subtitle } from "./types";
+
+import type { Subtitle } from "./provider";
 
 export function normTitle(t: string | null | undefined): string {
   return (t ?? "")
@@ -92,22 +93,4 @@ export function rank(results: Subtitle[], ctx: RankContext): Ranked[] {
     .map((subtitle, i) => ({ subtitle, i, score: score(subtitle, ctx) }))
     .toSorted((a, b) => b.score - a.score || a.i - b.i)
     .map((r) => ({ subtitle: r.subtitle, score: r.score }));
-}
-
-/** The feature whose title matches exactly; prefers the year, then the one with the most subtitles. */
-export function pickExactFeature(
-  features: Feature[],
-  title: string,
-  year?: number,
-  type?: FeatureType,
-): Feature | null {
-  const want = normTitle(title);
-  if (!want) return null;
-  const exact = features.filter(
-    (f) => (!type || f.type === type) && [f.title, f.original_title].some((t) => normTitle(t) === want),
-  );
-  if (exact.length === 0) return null;
-  const pool = year ? exact.filter((f) => f.year === year) : exact;
-  if (pool.length === 0) return null;
-  return pool.toSorted((a, b) => (b.subtitles_count ?? 0) - (a.subtitles_count ?? 0))[0] ?? null;
 }

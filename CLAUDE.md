@@ -5,7 +5,7 @@ Purpose: download `.srt` files that a TV player picks up. Each file is saved nex
 ## Commands
 
 - `bun run ci`: format check, lint, typecheck and tests. Run it before saying work is done.
-- `bun test`: offline tests for both packages. The API is mocked in `packages/core/src/testing.ts` (`mockApi`, imported from the CLI as `@subs/core/testing`). `packages/cli/src/testing.ts` has `run` and `fakeIo`.
+- `bun test`: offline tests for both packages. Test helpers live in `packages/core/src/testing/` (imported from the CLI as `@subs/core/testing`): `mockApi` mocks the API, and `fakeProvider` tests workflows without it. `packages/cli/src/commands/__tests__/json-output.test.ts` pins every `--json` shape with snapshots: if one changes, the contract changed, so update it deliberately (`bun test -u`). `packages/cli/src/testing.ts` has `run` and `fakeIo`.
 - `bun run format` (`bun fmt`, configured in bunfig.toml) and `bun run lint` (oxlint, configured in .oxlintrc.json). Lint warnings fail too. Fix the code rather than disabling a rule; if a disable is truly needed, give the reason on the same line.
 - Don't add package.json scripts named `fmt` or `check`: they would replace the built-in `bun fmt` and `bun check`.
 - `bun run dev <command>`: run the CLI from source.
@@ -16,7 +16,9 @@ Bun workspace: `packages/core` (`@subs/core`) and `packages/cli` (`@subs/cli`, t
 
 - The core/CLI boundary: core never prints, prompts, reads argv or exits. It returns data, takes `log` callbacks, and throws `SubsError` (with a `kind`) or `ApiError`. The CLI maps those to output and exit codes (`exitCodeFor`). Logic a UI would also need goes in core, never in `commands/`. Core runs on Bun (filesystem, `Bun.secrets`): a UI calls it from a Bun process such as a local server or a desktop shell, not from browser code.
 - The CLI imports core only as `@subs/core`: no relative paths into another package. `packages/core/src/index.ts` lists the public API by name (no `export *`). Export something new only when a front end needs it.
-- Core folders, from the bottom up: `media/` (local files, no network) ← `providers/opensubtitles/` (API client, parsing, search, ranking) ← `storage/` (settings, secrets, cache) ← `workflows/` (what front ends call). Import only downward or within a folder. `workflows/`, `storage/secrets.ts` and `create-core.ts` still use OpenSubtitles types directly: a second subtitle site needs a site-neutral subtitle model and a provider interface first, then goes in `providers/<name>/`.
+- Core folders, from the bottom up: `media/` (local files, no network) ← `providers/` (the `SubtitleProvider` contract and ranking; OpenSubtitles in `providers/opensubtitles/`) ← `storage/` (settings, secrets, cache) ← `workflows/` (what front ends call). Import only downward or within a folder.
+- Workflows use only `providers/provider.ts`, never `providers/opensubtitles/`. Only `create-core.ts` (which builds the provider), `storage/secrets.ts` (session types) and the CLI's account code (`ctx.client`: `login`, `logout`, `quota`, the folder plan's "not logged in" hint) touch OpenSubtitles directly. The contract follows OpenSubtitles: don't add options for other sites. Errors carry a `kind` (`auth`, `quota`, …) and the CLI maps kinds to exit codes; don't branch on HTTP statuses outside the provider.
+- One concern per file: when a file starts doing several jobs, split it into a folder of files (see `providers/opensubtitles/{api,parse,search}/`, `commands/get/`) and import each file directly, with no barrel `index.ts` (only `testing/index.ts`, the package's `./testing` entry, re-exports).
 - Tests go next to the code in a `__tests__/` folder (`media/__tests__/hash.test.ts`); fixtures in `__tests__/fixtures/`. Core tests import modules by relative path; CLI tests import `@subs/core` and `@subs/core/testing`.
 
 ## Rules that matter

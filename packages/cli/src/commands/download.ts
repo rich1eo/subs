@@ -55,7 +55,7 @@ export async function downloadCommand(ctx: Context, argv: string[]): Promise<num
     throw new CliError(`${out} already exists. Use --force to overwrite it.`, EXIT.EXISTS);
   }
 
-  const obtained = await obtainSubtitle(ctx.client, ctx.cache, obtainRequestFor(fileId, output), (m) => ctx.io.err(m));
+  const obtained = await obtainSubtitle(ctx, obtainRequestFor(fileId, output), (m) => ctx.io.err(m));
   const name = sanitizeFileName(obtained.fileName, `subtitle-${fileId}`, ext);
   const target = out && !outIsDir ? out : join(out ?? process.cwd(), name);
   if (!force && (await stat(target).catch(() => null))) {

@@ -1,9 +1,11 @@
 /** Saving a subtitle to disk without spending a download twice or overwriting a file by accident. */
+
 import { rename, stat, writeFile } from "node:fs/promises";
 
 import { SubsError } from "../errors";
 import { type Processed, type ProcessOptions, processSubtitle } from "../media/encoding";
-import { type Log, obtainRequestFor, obtainSubtitle, type OutputSettings, type Quota, type Services } from "./download";
+import type { Log, Quota } from "../providers/provider";
+import { obtainRequestFor, obtainSubtitle, type OutputSettings, type Services } from "./download";
 
 export const pathExists = async (path: string): Promise<boolean> => (await stat(path).catch(() => null)) !== null;
 
@@ -46,7 +48,7 @@ export async function saveSubtitle(
   log: Log = () => {},
 ): Promise<Saved> {
   if (!o.force && (await pathExists(target))) throw existsError(target);
-  const obtained = await obtainSubtitle(services.client, services.cache, obtainRequestFor(fileId, o.output), log);
+  const obtained = await obtainSubtitle(services, obtainRequestFor(fileId, o.output), log);
   const processed = await writeSubtitleFile(target, obtained.bytes, o, log);
   return {
     saved_to: target,

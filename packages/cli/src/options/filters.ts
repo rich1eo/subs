@@ -1,4 +1,5 @@
 /** Search filters (--lang, --season, ...) → a core SearchSpec. Used by search and get. */
+
 import { type Config, parseLanguageList, type SearchSpec, type Tristate } from "@subs/core";
 
 import { usageError } from "../errors";

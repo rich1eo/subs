@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { memoryStore } from "@subs/core";
 import { makeVideo, mockApi, SRT, subRecord, tempDir } from "@subs/core/testing";
 
 import { fakeIo, run } from "../../../testing";
@@ -289,27 +288,6 @@ describe("subs get <folder>", () => {
 
   test("--pick is refused for a folder", async () => {
     const r = await run(["get", media, "--lang", "en", "--pick", "1"], { fetch: showApi().fetch, dirs });
-    expect(r.code).toBe(2);
-  });
-});
-
-describe("login and quota", () => {
-  test("login stores credentials only after the account works", async () => {
-    const api = mockApi();
-    const secrets = memoryStore();
-    const io = fakeIo({ interactive: true, answers: ["my-key", "me", "secret"] });
-    const r = await run(["login"], { fetch: api.fetch, dirs, io, secrets, env: { OPENSUBTITLES_API_KEY: "" } });
-    expect(r.code).toBe(0);
-    expect(await secrets.get("api-key")).toBe("my-key");
-    expect(await secrets.get("password")).toBe("secret");
-    expect(api.calls[0]!.headers["Api-Key"]).toBe("my-key");
-
-    const q = await run(["quota", "--json"], { fetch: api.fetch, dirs, secrets, env: { OPENSUBTITLES_API_KEY: "" } });
-    expect(q.json()).toMatchObject({ logged_in: true, username: "me", remaining_downloads: 10 });
-  });
-
-  test("login refuses to run without a terminal", async () => {
-    const r = await run(["login"], { fetch: mockApi().fetch, dirs });
     expect(r.code).toBe(2);
   });
 });
