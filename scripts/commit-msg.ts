@@ -77,7 +77,7 @@ if (import.meta.main) {
   }
   const problems = checkCommitMessage(readFileSync(path, "utf8"));
   if (problems.length > 0) {
-    console.error("Commit message rejected (Conventional Commits, see CLAUDE.md):");
+    console.error("Commit message rejected (Conventional Commits, see .agents/skills/git-conventions/SKILL.md):");
     for (const p of problems) console.error(`  - ${p}`);
     console.error('\nExample: "fix(cli): exit with code 5 when the quota is used up"');
     console.error("Your message is kept in .git/COMMIT_EDITMSG; reuse it with `git commit -e -F .git/COMMIT_EDITMSG`.");

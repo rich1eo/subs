@@ -2,3 +2,4 @@ node_modules/
 dist/
 *.subs-tmp-*
 .DS_Store
+.claude/settings.local.json

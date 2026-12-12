@@ -11,7 +11,7 @@ describe("Conventional Commits check", () => {
     ok("feat: add the quota command");
     ok("fix(cli): exit with code 5 when the quota is used up");
     ok("refactor(core/cache)!: rename the grant store");
-    ok("docs: `README` and CLAUDE.md explain the hooks");
+    ok("docs: `README` and AGENTS.md explain the hooks");
     ok(
       "chore: split storage files\n\nBody paragraph.\n\nSecond paragraph.\n\nBREAKING CHANGE: the cache moves\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n",
     );

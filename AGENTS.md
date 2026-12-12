@@ -10,11 +10,6 @@ Purpose: download `.srt` files that a TV player picks up. Each file is saved nex
 - Don't add package.json scripts named `fmt` or `check`: they would replace the built-in `bun fmt` and `bun check`.
 - `bun run dev <command>`: run the CLI from source.
 
-## Commits
-
-- Messages follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/): `type(scope)!: description`, then a blank line, an optional body and footers. Types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert. Scope is optional: `core`, `cli`, or a folder such as `core/cache`. Mark a breaking change with `!` or a `BREAKING CHANGE: …` footer. As in commitlint's conventional preset: type and scope in lowercase, the description starts with a lowercase letter and doesn't end with a period, and the first line is at most 100 characters. Example: `fix(cli): exit with code 5 when the quota is used up`.
-- Git hooks live in `.githooks/`, and `bun install` switches them on (`prepare` sets `core.hooksPath`). `pre-commit` runs `bun run ci` on the files on disk; `commit-msg` runs `scripts/commit-msg.ts`. Don't bypass them with `--no-verify`: fix what they report.
-
 ## Layout
 
 Bun workspace: `packages/core` (`@subs/core`) and `packages/cli` (`@subs/cli`, the `subs` binary). Scripts, tsconfig, bunfig.toml and .oxlintrc.json live at the root only.
@@ -36,6 +31,8 @@ Bun workspace: `packages/core` (`@subs/core`) and `packages/cli` (`@subs/cli`, t
 - Tests use `SUBS_NO_KEYCHAIN`-style memory secrets and temporary dirs. Never touch the real Keychain or `~/.config/subs` from tests.
 - Code adapted from the OpenSubtitles MCP server (MIT) keeps its attribution header. Don't copy IINA code (GPL-3.0).
 
-## Using it as a tool (agents)
+## Agent files
 
-`subs search <video|title> --lang xx --json`, then `subs get <video> --pick <file_id> --json`. Use `--dry-run` first when unsure. Exit code 4 means "choose": rerun with `--pick` or `--yes`. Exit code 5 means the quota is used up; don't retry.
+- This file holds the instructions for every coding agent, Claude Code included (it reads AGENTS.md when there is no CLAUDE.md). Don't add a CLAUDE.md: it would make Claude Code skip this file.
+- Skills live in `.agents/skills/<name>/SKILL.md`; `.claude/skills` is a symlink to that folder. Use only the portable frontmatter fields (`name`, `description`, and if needed `license`, `compatibility`, `metadata`, `allowed-tools`).
+- To use `subs` as a tool (finding and saving subtitles), follow the `subs` skill: `.agents/skills/subs/SKILL.md`.
