@@ -11,15 +11,10 @@ import { type FetchFn, OpenSubtitlesClient } from "./providers/opensubtitles/api
 import { createOpenSubtitlesProvider } from "./providers/opensubtitles/provider";
 import type { SubtitleProvider } from "./providers/provider";
 import { SubtitleCache } from "./storage/cache";
+import { resolveCredentials, type ResolvedCredentials } from "./storage/credentials";
 import { cacheDir, configDir } from "./storage/paths";
-import {
-  keychainStore,
-  memoryStore,
-  resolveCredentials,
-  type ResolvedCredentials,
-  type SecretStore,
-  sessionStoreFrom,
-} from "./storage/secrets";
+import { keychainStore, memoryStore, type SecretStore } from "./storage/secret-store";
+import { sessionStoreFrom } from "./storage/session-store";
 import { type Config, loadConfig, saveConfig } from "./storage/settings";
 
 export interface Core {

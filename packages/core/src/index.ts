@@ -41,7 +41,8 @@ export type { Log, Quota, Tristate } from "./providers/provider";
 // Settings and saved secrets.
 export { CONFIG_KEYS, type ConfigKey, parseLanguageList } from "./storage/config-keys";
 export { type Config, DEFAULT_CONFIG } from "./storage/settings";
-export { memoryStore, type ResolvedCredentials, SECRET, type SecretStore } from "./storage/secrets";
+export type { ResolvedCredentials } from "./storage/credentials";
+export { memoryStore, SECRET, type SecretStore } from "./storage/secret-store";
 export type { SubtitleCache } from "./storage/cache";
 
 // Checking user input: encodings, formats, file names.

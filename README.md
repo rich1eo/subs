@@ -111,7 +111,7 @@ packages/core/src/              @subs/core: no terminal code; a UI would use thi
     parse/                      lenient response parsing, one file per endpoint
     search/                     hash and title search, title resolution, result pages
   storage/                      what persists between runs: paths, settings, `config set` keys,
-                                Keychain secrets, download cache
+                                Keychain secrets, credentials, login session, download cache
   workflows/                    what a front end calls: search, download (quota-safe), find, save, folder, view
 packages/cli/src/               @subs/cli: the `subs` command
   cli.ts                        entry point: picks the command, maps errors to exit codes
@@ -123,7 +123,7 @@ packages/cli/src/               @subs/cli: the `subs` command
 
 Imports between core folders go one way only: `workflows` → `storage` → `providers` → `media`. Inside `providers/opensubtitles/`, `parse/` imports neither `api/` nor `search/`, and `api/` doesn't import `search/`. Tests sit next to the code in `__tests__/` folders (fixtures in `__tests__/fixtures/`).
 
-Workflows reach OpenSubtitles only through `SubtitleProvider` (`providers/provider.ts`): search, download, and downloads left today. The contract follows OpenSubtitles' own model (numeric file ids, features, hash matches, a daily quota). OpenSubtitles-specific details stay in its folder, such as reusing a download link that was obtained but never fetched. The account commands (`login`, `logout`, `quota`), the folder plan's "not logged in" hint and `storage/secrets.ts` still use the OpenSubtitles client and session types directly.
+Workflows reach OpenSubtitles only through `SubtitleProvider` (`providers/provider.ts`): search, download, and downloads left today. The contract follows OpenSubtitles' own model (numeric file ids, features, hash matches, a daily quota). OpenSubtitles-specific details stay in its folder, such as reusing a download link that was obtained but never fetched. The account commands (`login`, `logout`, `quota`), the folder plan's "not logged in" hint, `storage/credentials.ts` and `storage/session-store.ts` still use the OpenSubtitles client and session types directly.
 
 Core never prints, prompts or exits. It reports through return values, `log` callbacks and errors with a `kind` (`SubsError`; `ApiError` is one that also carries the HTTP status), and each front end decides how to show them. A UI added later would sit next to the CLI as `packages/<name>` and depend on `@subs/core`. Core runs on Bun because it reads video files, uses the disk cache and uses `Bun.secrets`. So a web UI needs a small Bun server in front of it (browser code can't import it directly); a desktop app runs it in its Bun process. A UI would share settings and the download cache with the CLI, so nothing is downloaded twice. Whether it can read the CLI's Keychain entries depends on how it is packaged (macOS ties an entry to the program that saved it), and that is untested.
 

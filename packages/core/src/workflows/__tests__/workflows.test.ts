@@ -6,7 +6,7 @@ import { join } from "node:path";
 
 import { type Core, createCore } from "../../create-core";
 import { SubsError } from "../../errors";
-import { memoryStore } from "../../storage/secrets";
+import { memoryStore } from "../../storage/secret-store";
 import { makeVideo, mockApi, SRT, subRecord, tempDir } from "../../testing";
 import type { OutputSettings } from "../download";
 import { findCandidates } from "../find";
