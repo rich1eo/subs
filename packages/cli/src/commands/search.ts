@@ -7,7 +7,9 @@ import { describeTarget, searchSubtitles, toView } from "@subs/core";
 import type { Context } from "../context";
 import { EXIT, usageError } from "../errors";
 import { FLAGS_LEGEND, renderTable } from "../format";
-import { COMMON_OPTIONS, FILTER_HELP, FILTER_OPTIONS, intOpt, parseOrUsage, printJson, specFrom } from "./common";
+import { printJson } from "../io";
+import { FILTER_HELP, FILTER_OPTIONS, specFrom } from "../options/filters";
+import { COMMON_OPTIONS, intOpt, parseOrUsage } from "../options/values";
 
 export const SEARCH_HELP = `Usage: subs search <video file | title> [options]
 

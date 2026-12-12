@@ -16,7 +16,7 @@
   "env": {
     "builtin": true
   },
-  "ignorePatterns": ["dist/**", "packages/*/test/fixtures/**"],
+  "ignorePatterns": ["dist/**", "**/__tests__/fixtures/**"],
   "rules": {
     // API calls are sequential on purpose: OpenSubtitles allows ~5 requests/s, and a
     // folder run must stop at the first "quota used up" instead of firing every download.

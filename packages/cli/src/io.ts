@@ -70,3 +70,8 @@ function readHidden(question: string): Promise<string> {
     stdin.on("data", onData);
   });
 }
+
+/** Print one JSON document on stdout (the whole output of a --json run). */
+export function printJson(io: Io, data: unknown): void {
+  io.out(JSON.stringify(data, null, 2));
+}

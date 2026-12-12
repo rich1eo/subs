@@ -6,7 +6,9 @@ import { extensionForFormat, obtainRequestFor, obtainSubtitle, sanitizeFileName,
 
 import type { Context } from "../context";
 import { CliError, EXIT, usageError } from "../errors";
-import { COMMON_OPTIONS, intOpt, OUTPUT_HELP, OUTPUT_OPTIONS, outputFrom, parseOrUsage, printJson } from "./common";
+import { printJson } from "../io";
+import { OUTPUT_HELP, OUTPUT_OPTIONS, outputFrom } from "../options/output";
+import { COMMON_OPTIONS, intOpt, parseOrUsage } from "../options/values";
 
 export const DOWNLOAD_HELP = `Usage: subs download <file_id> [-o <file or folder>] [options]
 

@@ -6,7 +6,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./testing": "./test/helpers.ts"
+    "./testing": "./src/testing.ts"
   },
   "dependencies": {
     "chardet": "^2.2.0",

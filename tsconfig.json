@@ -15,5 +15,5 @@
     "noImplicitOverride": true,
     "types": ["bun"]
   },
-  "include": ["packages/*/src", "packages/*/test"]
+  "include": ["packages/*/src"]
 }

@@ -1,7 +1,7 @@
 /**
  * Errors core raises on purpose. `kind` says what went wrong, so each front end can react
  * its own way: the CLI maps it to an exit code, a UI to a message next to the right field.
- * Errors from the OpenSubtitles API are `ApiError` (src/api/client.ts).
+ * Errors from the OpenSubtitles API are `ApiError` (providers/opensubtitles/client.ts).
  */
 export type ErrorKind =
   /** Bad input from the user: a language code, a settings value, nothing to search for. */

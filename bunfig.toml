@@ -2,4 +2,4 @@
 printWidth = 120
 sortImports = true
 # Raw API responses used as test fixtures stay exactly as recorded.
-ignorePatterns = ["packages/*/test/fixtures/**"]
+ignorePatterns = ["**/__tests__/fixtures/**"]

@@ -4,7 +4,8 @@ import { CONFIG_KEYS, type ConfigKey, DEFAULT_CONFIG } from "@subs/core";
 
 import type { Context } from "../context";
 import { EXIT, usageError } from "../errors";
-import { COMMON_OPTIONS, parseOrUsage, printJson } from "./common";
+import { printJson } from "../io";
+import { COMMON_OPTIONS, parseOrUsage } from "../options/values";
 
 const KEY_LINES = Object.entries(CONFIG_KEYS)
   .map(([key, def]) => `  ${key.padEnd(12)} ${def.help}`)

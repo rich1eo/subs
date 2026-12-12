@@ -93,14 +93,27 @@ Bun's own [`bun lint`](https://bun.com/docs/lint) is documented but not in stabl
 
 A Bun workspace with two packages. The tools (formatter, linter, TypeScript, tests) run once from the root.
 
-- `packages/core` (`@subs/core`): everything that isn't the terminal, imported as one module. A UI would use this package.
-  - `api/`: REST client and response parsing.
-  - `search.ts` and `rank.ts`: filters and ranking.
-  - `obtain.ts`: quota-safe downloading and the cache.
-  - `save.ts`, `video.ts` and `folder.ts`: saving next to the video, and folder plans within the day's quota.
-  - `subtitle-file.ts`: encoding and tags.
-  - `config.ts`, `secrets.ts` and `core.ts`: settings, Keychain and `createCore()`.
-- `packages/cli` (`@subs/cli`, the `subs` command): argument parsing, prompts, tables, `--json` output and exit codes. `src/commands/` has one file per command and `src/cli.ts` is the entry point.
+```
+packages/core/src/              @subs/core: no terminal code; a UI would use this package
+  index.ts                      the public API: front ends import only what it lists
+  create-core.ts                createCore(): settings, cache, secrets and API client in one object
+  errors.ts  version.ts  testing.ts (mock API for tests, imported as @subs/core/testing)
+  media/                        the user's files, no network: hash, filename parsing,
+                                video/subtitle naming, folder scanning, encodings and tags
+  providers/opensubtitles/      the OpenSubtitles API: client, response parsing, query building,
+                                ranking
+  storage/                      what persists between runs: settings, Keychain secrets, download cache
+  workflows/                    what a front end calls: download (quota-safe), find, save, folder, view
+packages/cli/src/               @subs/cli: the `subs` command
+  cli.ts                        entry point: picks the command, maps errors to exit codes
+  context.ts  errors.ts  io.ts  format.ts  testing.ts
+  options/                      flag groups with their help text and parsers: filters, output, values
+  commands/                     one file per command; `get/` is a folder (index, video, folder, shared)
+```
+
+Imports between core folders go one way only: `workflows` → `storage` → `providers` → `media`. Tests sit next to the code in `__tests__/` folders (fixtures in `__tests__/fixtures/`).
+
+The `providers/` folder is where a second subtitle site would go, but the abstraction isn't there yet: `workflows/`, `storage/secrets.ts` and `create-core.ts` still use OpenSubtitles types directly (`file_id`, download quota and links, the API client). Adding a site starts with a site-neutral subtitle model and a provider interface that `workflows/` calls.
 
 Core never prints, prompts or exits. It reports through return values, `log` callbacks and errors with a `kind` (`SubsError`, `ApiError`), and each front end decides how to show them. A UI added later would sit next to the CLI as `packages/<name>` and depend on `@subs/core`. Core runs on Bun because it reads video files, uses the disk cache and uses `Bun.secrets`. So a web UI needs a small Bun server in front of it (browser code can't import it directly); a desktop app runs it in its Bun process. A UI would share settings and the download cache with the CLI, so nothing is downloaded twice. Whether it can read the CLI's Keychain entries depends on how it is packaged (macOS ties an entry to the program that saved it), and that is untested.
 

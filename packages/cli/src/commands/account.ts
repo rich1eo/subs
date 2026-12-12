@@ -5,7 +5,8 @@ import { describeError, SECRET } from "@subs/core";
 
 import type { Context } from "../context";
 import { CliError, EXIT } from "../errors";
-import { COMMON_OPTIONS, parseOrUsage, printJson } from "./common";
+import { printJson } from "../io";
+import { COMMON_OPTIONS, parseOrUsage } from "../options/values";
 
 export const QUOTA_HELP = `Usage: subs quota [--json]
 
