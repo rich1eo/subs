@@ -1,7 +1,7 @@
 # subs
 
 > [!WARNING]
-> **Work in progress.** An early version: commands, flags and the `--json` output may still change. It is tested on macOS only, and there is no Homebrew formula or prebuilt binary yet; install from source as below.
+> **Work in progress.** An early version: commands, flags and the `--json` output may still change. The tests run on Linux, macOS and Windows, but day-to-day use has only been on macOS. There is no Homebrew formula or prebuilt binary yet; install from source as below.
 
 A command-line client for [OpenSubtitles.com](https://www.opensubtitles.com) that finds the right subtitle for a video and saves it **next to the video with the same name**, so a TV player picks it up:
 
@@ -90,7 +90,7 @@ bun run build          # dist/subs, a standalone binary
 
 `bun install` also switches on the git hooks in `.githooks/` (it sets `core.hooksPath`): `pre-commit` runs `bun run ci`, and `commit-msg` checks that the message follows [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), e.g. `feat(cli): add --limit to search`. The checker is `scripts/commit-msg.ts`; the rules and types are in `.agents/skills/git-conventions/SKILL.md`. Earlier commits predate the rule.
 
-GitHub Actions (`.github/workflows/ci.yml`) runs the same `bun run ci` on every push to `main` and every pull request, on Linux, then builds the binary and smoke-tests it offline (`--version`, `--help`, and exit code 6 for a search without an API key). The workflow pins Bun to the version used locally; raise both together.
+GitHub Actions (`.github/workflows/ci.yml`) runs the same `bun run ci` on every push to `main` and every pull request, on Linux, macOS and Windows, then builds the binary and smoke-tests it offline (`--version`, `--help`, and exit code 6 for a search without an API key). The workflow pins Bun to the version used locally; raise both together.
 
 Formatting: `bun fmt`, configured in `bunfig.toml` [fmt]: 120 columns, imports sorted, test fixtures left as recorded. Linting: [oxlint](https://oxc.rs/docs/guide/usage/linter), configured in `.oxlintrc.json`; the two rules that are switched off carry the reason next to them. oxlint doesn't format, so the two tools never disagree.
 
