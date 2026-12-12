@@ -1,0 +1,303 @@
+{
+  "total_pages": 200,
+  "total_count": 10000,
+  "per_page": 50,
+  "page": 1,
+  "data": [
+    {
+      "id": "528877",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "528877",
+        "language": "en",
+        "download_count": 4569,
+        "new_download_count": 1835,
+        "hearing_impaired": false,
+        "hd": false,
+        "fps": 0,
+        "votes": 0,
+        "ratings": 0,
+        "from_trusted": false,
+        "foreign_parts_only": false,
+        "upload_date": "2017-11-13T23:10:08Z",
+        "ai_translated": false,
+        "nb_cd": 1,
+        "slug": "wmt-matrix-revisid",
+        "thanks": 0,
+        "machine_translated": false,
+        "release": "wmt-matrix-revisid",
+        "comments": "",
+        "legacy_subtitle_id": 7158925,
+        "legacy_uploader_id": 79823,
+        "uploader": {
+          "uploader_id": 33805,
+          "name": "embryo10",
+          "rank": "Platinum Member"
+        },
+        "feature_details": {
+          "feature_id": 518726,
+          "feature_type": "Movie",
+          "year": 2001,
+          "title": "The Matrix Revisited",
+          "movie_name": "2001 - The Matrix Revisited",
+          "imdb_id": 295432,
+          "tmdb_id": 14543
+        },
+        "url": "https://www.opensubtitles.com/en/subtitles/wmt-matrix-revisid",
+        "related_links": [
+          {
+            "label": "All subtitles for the matrix revisited",
+            "url": "https://www.opensubtitles.com/en/movies/wmt-matrix-revisid",
+            "img_url": "https://s9.opensubtitles.com/features/6/2/7/518726.jpg"
+          }
+        ],
+        "files": [
+          {
+            "file_id": 584412,
+            "cd_number": 1,
+            "file_name": "wmt-matrix-revisid.eng"
+          }
+        ]
+      }
+    },
+    {
+      "id": "528280",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "528280",
+        "language": "en",
+        "download_count": 826,
+        "new_download_count": 496,
+        "hearing_impaired": false,
+        "hd": false,
+        "fps": 23.98,
+        "votes": 0,
+        "ratings": 0,
+        "from_trusted": false,
+        "foreign_parts_only": false,
+        "upload_date": "2003-05-27T00:00:00Z",
+        "ai_translated": false,
+        "nb_cd": 2,
+        "slug": "47610-matrix-revisited-the-2001-v",
+        "thanks": 0,
+        "machine_translated": false,
+        "release": "Matrix Revisited, The (2001) (V)",
+        "comments": null,
+        "legacy_subtitle_id": 47610,
+        "legacy_uploader_id": 40777,
+        "uploader": {
+          "uploader_id": 7004,
+          "name": "freak_brother (a)",
+          "rank": "Gold member"
+        },
+        "feature_details": {
+          "feature_id": 518726,
+          "feature_type": "Movie",
+          "year": 2001,
+          "title": "The Matrix Revisited",
+          "movie_name": "2001 - The Matrix Revisited",
+          "imdb_id": 295432,
+          "tmdb_id": 14543
+        },
+        "url": "https://www.opensubtitles.com/en/subtitles/47610-matrix-revisited-the-2001-v",
+        "related_links": [
+          {
+            "label": "All subtitles for the matrix revisited",
+            "url": "https://www.opensubtitles.com/en/movies/47610-matrix-revisited-the-2001-v",
+            "img_url": "https://s9.opensubtitles.com/features/6/2/7/518726.jpg"
+          }
+        ],
+        "files": [
+          {
+            "file_id": 583756,
+            "cd_number": 1,
+            "file_name": "The Matrix Revisited (2001) - VCDVaULT CD1.English"
+          },
+          {
+            "file_id": 583759,
+            "cd_number": 2,
+            "file_name": "The Matrix Revisited (2001) - VCDVaULT CD2.English"
+          }
+        ]
+      }
+    },
+    {
+      "id": "528452",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "528452",
+        "language": "en",
+        "download_count": 2943,
+        "new_download_count": 514,
+        "hearing_impaired": false,
+        "hd": false,
+        "fps": 0,
+        "votes": 0,
+        "ratings": 0,
+        "from_trusted": false,
+        "foreign_parts_only": false,
+        "upload_date": "2002-12-06T00:00:00Z",
+        "ai_translated": false,
+        "nb_cd": 2,
+        "slug": "the-matrix-revisited-2002",
+        "thanks": 2,
+        "machine_translated": false,
+        "release": "The Matrix Revisited - (2002)",
+        "comments": "",
+        "legacy_subtitle_id": 134721,
+        "legacy_uploader_id": 59408,
+        "uploader": {
+          "uploader_id": 25593,
+          "name": "jscm (a)",
+          "rank": "Bronze Member"
+        },
+        "feature_details": {
+          "feature_id": 518726,
+          "feature_type": "Movie",
+          "year": 2001,
+          "title": "The Matrix Revisited",
+          "movie_name": "2001 - The Matrix Revisited",
+          "imdb_id": 295432,
+          "tmdb_id": 14543
+        },
+        "url": "https://www.opensubtitles.com/en/subtitles/the-matrix-revisited-2002",
+        "related_links": [
+          {
+            "label": "All subtitles for the matrix revisited",
+            "url": "https://www.opensubtitles.com/en/movies/the-matrix-revisited-2002",
+            "img_url": "https://s4.opensubtitles.com/features/6/2/7/518726.jpg"
+          }
+        ],
+        "files": [
+          {
+            "file_id": 583943,
+            "cd_number": 1,
+            "file_name": "The Matrix Revisited (2001) - CD1"
+          },
+          {
+            "file_id": 583956,
+            "cd_number": 2,
+            "file_name": "The Matrix Revisited (2001) - CD2"
+          }
+        ]
+      }
+    },
+    {
+      "id": "528085",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "528085",
+        "language": "en",
+        "download_count": 643,
+        "new_download_count": 560,
+        "hearing_impaired": false,
+        "hd": false,
+        "fps": 0,
+        "votes": 0,
+        "ratings": 0,
+        "from_trusted": false,
+        "foreign_parts_only": false,
+        "upload_date": "2002-03-13T00:00:00Z",
+        "ai_translated": false,
+        "nb_cd": 2,
+        "slug": "matrix-revisited-the-2001-v",
+        "thanks": 1,
+        "machine_translated": false,
+        "release": "Matrix Revisited, The (2001) (V)",
+        "comments": null,
+        "legacy_subtitle_id": 20937,
+        "legacy_uploader_id": 38815,
+        "uploader": {
+          "uploader_id": 5043,
+          "name": "Lopo (a)",
+          "rank": "Bronze Member"
+        },
+        "feature_details": {
+          "feature_id": 518726,
+          "feature_type": "Movie",
+          "year": 2001,
+          "title": "The Matrix Revisited",
+          "movie_name": "2001 - The Matrix Revisited",
+          "imdb_id": 295432,
+          "tmdb_id": 14543
+        },
+        "url": "https://www.opensubtitles.com/en/subtitles/matrix-revisited-the-2001-v",
+        "related_links": [
+          {
+            "label": "All subtitles for the matrix revisited",
+            "url": "https://www.opensubtitles.com/en/movies/matrix-revisited-the-2001-v",
+            "img_url": "https://s6.opensubtitles.com/features/6/2/7/518726.jpg"
+          }
+        ],
+        "files": [
+          {
+            "file_id": 583533,
+            "cd_number": 1,
+            "file_name": "EN_1"
+          },
+          {
+            "file_id": 583542,
+            "cd_number": 2,
+            "file_name": "EN_2"
+          }
+        ]
+      }
+    },
+    {
+      "id": "8342430",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "8342430",
+        "language": "en",
+        "download_count": 509,
+        "new_download_count": 2690,
+        "hearing_impaired": false,
+        "hd": true,
+        "fps": 0,
+        "votes": 0,
+        "ratings": 0,
+        "from_trusted": false,
+        "foreign_parts_only": false,
+        "upload_date": "2024-07-15T22:06:56Z",
+        "ai_translated": false,
+        "nb_cd": 1,
+        "slug": "the-matrix-revolutions-2003-open-matte-1080p-web-dl",
+        "thanks": 0,
+        "machine_translated": false,
+        "release": "The.Matrix.Revolutions.2003.OPEN.MATTE.1080p.WEB-DL",
+        "comments": "runtime - 02:09:13\nImported from subscene.com/subtitles/the-matrix-revolutions/english/2659641",
+        "legacy_subtitle_id": 11731582,
+        "legacy_uploader_id": 10030650,
+        "uploader": {
+          "uploader_id": null,
+          "name": "Anonymous",
+          "rank": "anonymous"
+        },
+        "feature_details": {
+          "feature_id": 646060,
+          "feature_type": "Movie",
+          "year": 2003,
+          "title": "The Matrix Revolutions",
+          "movie_name": "2003 - The Matrix Revolutions",
+          "imdb_id": 242653,
+          "tmdb_id": 605
+        },
+        "url": "https://www.opensubtitles.com/en/subtitles/the-matrix-revolutions-2003-open-matte-1080p-web-dl",
+        "related_links": [
+          {
+            "label": "All subtitles for the matrix revolutions",
+            "url": "https://www.opensubtitles.com/en/movies/the-matrix-revolutions-2003-open-matte-1080p-web-dl",
+            "img_url": "https://s4.opensubtitles.com/features/0/6/0/646060.jpg"
+          }
+        ],
+        "files": [
+          {
+            "file_id": 9267151,
+            "cd_number": 1,
+            "file_name": "The.Matrix.Revolutions.2003.OPEN.MATTE.1080p.WEB-DL.x264.AAC.6CH"
+          }
+        ]
+      }
+    }
+  ]
+}

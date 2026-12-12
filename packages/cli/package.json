@@ -1,0 +1,13 @@
+{
+  "name": "@subs/cli",
+  "version": "0.1.0",
+  "description": "subs: search and download subtitles from OpenSubtitles.com, ready for a TV player",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "subs": "./src/cli.ts"
+  },
+  "dependencies": {
+    "@subs/core": "workspace:*"
+  }
+}

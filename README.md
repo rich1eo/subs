@@ -1,0 +1,112 @@
+# subs
+
+A command-line client for [OpenSubtitles.com](https://www.opensubtitles.com) that finds the right subtitle for a video and saves it **next to the video with the same name**, so a TV player picks it up:
+
+```
+subs get ~/Movies/Show.S01E02.1080p.WEB.h264-GRP.mkv     →  Show.S01E02.1080p.WEB.h264-GRP.srt
+```
+
+It works the same for a person at a terminal and for an agent or script (`--json`, no prompts, distinct exit codes).
+
+## Setup
+
+```sh
+bun install
+(cd packages/cli && bun link)   # puts `subs` on your PATH (~/.bun/bin), running from source
+# or: bun run build && cp dist/subs ~/.local/bin/   (single self-contained binary)
+```
+
+1. Create a free API key at <https://www.opensubtitles.com/consumers>.
+2. `subs login`: saves the key, plus your account login if you want more than the anonymous allowance, in the macOS Keychain. The password is typed without echo.
+3. `subs config set languages en` (most preferred first, e.g. `en,de`).
+
+## Usage
+
+```sh
+subs search "The Matrix" --year 1999           # list matches; searching never uses downloads
+subs search ~/Movies/Movie.2024.1080p.mkv       # hash + filename → ranked matches
+subs get ~/Movies/Movie.2024.1080p.mkv          # pick from a list, save Movie.2024.1080p.srt
+subs get ~/Movies/Show/Season1/                 # every video without a subtitle; confirms first
+subs get <video> --dry-run                      # what would be picked and where; downloads nothing
+subs download 584412 -o ~/Desktop/              # one subtitle by FILE_ID
+subs quota                                      # downloads left today
+subs config                                     # defaults, credential status, cache location
+```
+
+Useful options for TVs (on `get` and `download`, or as defaults via `subs config set`):
+
+| Option                                     | Purpose                                                                                                                                                 |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--encoding utf8-bom` / `windows-1251` / … | Many TV players garble non-Latin text unless the file is UTF-8 with a BOM or a legacy code page. Default `keep`: bytes are saved exactly as downloaded. |
+| `--strip-tags`                             | Remove `<i>`, `<font>`, `{\an8}` tags that some TVs show as raw text.                                                                                   |
+| `--lang-suffix`                            | Save `Movie.en.srt` instead of `Movie.srt` (many TVs only pick up the exact name).                                                                      |
+| `--fps 23.976:25`, `--shift 1.5`           | Fix frame-rate mismatch or offset (done by OpenSubtitles).                                                                                              |
+
+## Downloads and quota
+
+Searching is free. **Each new download uses one from a daily quota**: about 5 per day per IP address without an account, more with a free account, up to 1,000 with VIP. `subs quota` shows yours. To spend as few as possible, `subs`:
+
+- ranks results so the right file is first: exact file match by hash → same release name → popularity. It flags `hash`, `trusted`, `HI`, `AI`, `MT` and multi-CD sets;
+- never downloads without a choice: you pick in a terminal; elsewhere you pass `--yes` or `--pick <FILE_ID>`;
+- checks that the target file doesn't exist _before_ downloading, and never overwrites without `--force`;
+- caches every downloaded file in `~/.cache/subs`, so getting it again costs nothing;
+- saves the download link before fetching it, so a network failure is retried without spending another download;
+- for folders, compares what's needed with what's left (when logged in) and stops cleanly when the quota runs out.
+
+## For agents and scripts
+
+- `--json` puts exactly one JSON document on stdout. Progress and warnings go to stderr.
+- Nothing prompts when stdin/stdout aren't a terminal. `get` then returns exit code 4 with the candidates, so the caller can rerun with `--pick <file_id>` or `--yes`. Use `--dry-run` to preview without spending quota.
+- Errors in `--json` mode: `{"status":"error","error":{"message","exit_code","http_status","reset_time"}}`.
+- Subtitle text is never printed; files go to disk.
+- Credentials can come from `OPENSUBTITLES_API_KEY`, `OPENSUBTITLES_USERNAME`, `OPENSUBTITLES_PASSWORD`, and these take precedence over the Keychain. `SUBS_NO_KEYCHAIN=1` keeps everything in memory. `SUBS_CONFIG_DIR` and `SUBS_CACHE_DIR` move the config and cache.
+
+| Exit code | Meaning                                                                |
+| --------- | ---------------------------------------------------------------------- |
+| 0         | OK                                                                     |
+| 1         | Error (network, unexpected API response, …)                            |
+| 2         | Usage error (bad option, missing `--lang`, not a terminal for `login`) |
+| 3         | No subtitles found                                                     |
+| 4         | Choice or confirmation needed (`--pick`, `--yes`)                      |
+| 5         | Download quota used up (`reset_time` in the error)                     |
+| 6         | API key or login problem                                               |
+| 7         | Target subtitle file already exists (`--force`)                        |
+
+## Development
+
+```sh
+bun test               # offline tests for every package; the API is mocked
+bun run dev <command>  # run the CLI from source, e.g. bun run dev search "The Matrix" --lang en
+bun run format         # format with Bun's built-in formatter (bun fmt)
+bun run lint           # oxlint, including type-aware rules; warnings fail too
+bun run lint:fix       # apply oxlint's automatic fixes
+bun run typecheck      # tsc --noEmit
+bun run ci             # format check + lint + typecheck + tests (run before committing)
+bun run build          # dist/subs, a standalone binary
+```
+
+Formatting: `bun fmt`, configured in `bunfig.toml` [fmt]: 120 columns, imports sorted, test fixtures left as recorded. Linting: [oxlint](https://oxc.rs/docs/guide/usage/linter), configured in `.oxlintrc.json`; the two rules that are switched off carry the reason next to them. oxlint doesn't format, so the two tools never disagree.
+
+Bun's own [`bun lint`](https://bun.com/docs/lint) is documented but not in stable Bun yet (1.4.5 has no `lint` command). It reads `.oxlintrc.json`, so switching later takes three steps: upgrade Bun, change the `lint` script to `bun lint` (inside a script, `bun lint` is the built-in linter), and remove `oxlint` and `oxlint-tsgolint` from devDependencies.
+
+### Layout
+
+A Bun workspace with two packages. The tools (formatter, linter, TypeScript, tests) run once from the root.
+
+- `packages/core` (`@subs/core`): everything that isn't the terminal, imported as one module. A UI would use this package.
+  - `api/`: REST client and response parsing.
+  - `search.ts` and `rank.ts`: filters and ranking.
+  - `obtain.ts`: quota-safe downloading and the cache.
+  - `save.ts`, `video.ts` and `folder.ts`: saving next to the video, and folder plans within the day's quota.
+  - `subtitle-file.ts`: encoding and tags.
+  - `config.ts`, `secrets.ts` and `core.ts`: settings, Keychain and `createCore()`.
+- `packages/cli` (`@subs/cli`, the `subs` command): argument parsing, prompts, tables, `--json` output and exit codes. `src/commands/` has one file per command and `src/cli.ts` is the entry point.
+
+Core never prints, prompts or exits. It reports through return values, `log` callbacks and errors with a `kind` (`SubsError`, `ApiError`), and each front end decides how to show them. A UI added later would sit next to the CLI as `packages/<name>` and depend on `@subs/core`. Core runs on Bun because it reads video files, uses the disk cache and uses `Bun.secrets`. So a web UI needs a small Bun server in front of it (browser code can't import it directly); a desktop app runs it in its Bun process. A UI would share settings and the download cache with the CLI, so nothing is downloaded twice. Whether it can read the CLI's Keychain entries depends on how it is packaged (macOS ties an entry to the program that saved it), and that is untested.
+
+## Credits and licences
+
+- The API client's request rules, error mapping and ranking are adapted from the official [OpenSubtitles MCP server](https://github.com/opensubtitles/mcp.opensubtitles.com) (MIT, © 2024 OpenSubtitles).
+- Filename parsing uses [guessit-js](https://github.com/opensubtitles/guessit-js) (LGPL-3.0), used as an unmodified dependency.
+- The hash is the [OpenSubtitles hash](https://github.com/opensubtitles/oshash) (MIT).
+- IINA's OpenSubtitles code (GPL-3.0) was studied for its flow, but none of it was copied.
