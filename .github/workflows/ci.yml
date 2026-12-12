@@ -39,8 +39,8 @@ jobs:
       - name: Build the binary
         run: bun run build
 
-      # The binary as a separate process, offline: no key is set, so a search must stop with exit 6
-      # before any request is made.
+      # The binary as a separate process, offline: it carries the agent guide, and with no key set a
+      # search must stop with exit 6 before any request is made.
       - name: Smoke-test the binary
         env:
           SUBS_NO_KEYCHAIN: "1"
@@ -51,6 +51,9 @@ jobs:
           if [ -f ./dist/subs.exe ]; then subs=./dist/subs.exe; fi # Windows builds add .exe
           "$subs" --version
           "$subs" --help > /dev/null
+          # The agent guide is built into the binary, not read from the repository.
+          "$subs" skill show > "$RUNNER_TEMP/guide.md"
+          grep -q '^name: subs$' "$RUNNER_TEMP/guide.md"
           code=0
           "$subs" search "The Matrix" --lang en || code=$?
           if [ "$code" -ne 6 ]; then
