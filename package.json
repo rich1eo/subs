@@ -16,7 +16,7 @@
     "format:check": "bun fmt --check",
     "ci": "bun fmt --check && oxlint && tsc --noEmit && bun test",
     "build": "bun build --compile --minify packages/cli/src/cli.ts --outfile dist/subs",
-    "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks || true"
+    "prepare": "bun scripts/install-hooks.ts"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
