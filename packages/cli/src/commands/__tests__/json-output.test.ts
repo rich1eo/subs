@@ -17,9 +17,21 @@ beforeEach(async () => {
   media = await tempDir("subs-media-");
 });
 
-/** Replace the temporary folders, which change on every run, with fixed names. */
+/** How a path is written inside JSON text: on Windows every `\` is escaped as `\\`. */
+const inJson = (path: string) => JSON.stringify(path).slice(1, -1);
+
+/**
+ * Replace the temporary folders, which change on every run, with fixed names, and write the rest of
+ * each path with `/`, so the snapshots are the same on every OS.
+ */
 const stable = (text: string) =>
-  text.replaceAll(media, "<media>").replaceAll(dirs.cache, "<cache>").replaceAll(dirs.config, "<config>");
+  text
+    .replaceAll(inJson(media), "<media>")
+    .replaceAll(inJson(dirs.cache), "<cache>")
+    .replaceAll(inJson(dirs.config), "<config>")
+    .replace(/<(media|cache|config)>((?:\\\\[^"\\]+)+)/g, (_, dir: string, rest: string) => {
+      return `<${dir}>${rest.replaceAll("\\\\", "/")}`;
+    });
 
 function api() {
   return mockApi({
