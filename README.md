@@ -1,5 +1,8 @@
 # subs
 
+> [!WARNING]
+> **Work in progress.** An early version: commands, flags and the `--json` output may still change. It is tested on macOS only, and there is no Homebrew formula or prebuilt binary yet; install from source as below.
+
 A command-line client for [OpenSubtitles.com](https://www.opensubtitles.com) that finds the right subtitle for a video and saves it **next to the video with the same name**, so a TV player picks it up:
 
 ```
@@ -132,6 +135,8 @@ Workflows reach OpenSubtitles only through `SubtitleProvider` (`providers/provid
 Core never prints, prompts or exits. It reports through return values, `log` callbacks and errors with a `kind` (`SubsError`; `ApiError` is one that also carries the HTTP status), and each front end decides how to show them. A UI added later would sit next to the CLI as `packages/<name>` and depend on `@subs/core`. Core runs on Bun because it reads video files, uses the disk cache and uses `Bun.secrets`. So a web UI needs a small Bun server in front of it (browser code can't import it directly); a desktop app runs it in its Bun process. A UI would share settings and the download cache with the CLI, so nothing is downloaded twice. Whether it can read the CLI's Keychain entries depends on how it is packaged (macOS ties an entry to the program that saved it), and that is untested.
 
 ## Credits and licences
+
+subs is released under the [MIT License](LICENSE).
 
 - The API client's request rules, error mapping and ranking are adapted from the official [OpenSubtitles MCP server](https://github.com/opensubtitles/mcp.opensubtitles.com) (MIT, © 2024 OpenSubtitles).
 - Filename parsing uses [guessit-js](https://github.com/opensubtitles/guessit-js) (LGPL-3.0), used as an unmodified dependency.
