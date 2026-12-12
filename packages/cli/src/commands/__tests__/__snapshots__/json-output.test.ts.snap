@@ -399,3 +399,62 @@ exports[`--json output no API key 1`] = `
   }
 }"
 `;
+
+exports[`--json output of subs skill show (the guide and version left out) 1`] = `
+{
+  "guide": "<guide>",
+  "name": "subs",
+  "version": "<version>",
+}
+`;
+
+exports[`--json output of subs skill install, status, remove 1`] = `
+"{
+  "status": "installed",
+  "targets": [
+    {
+      "agent": "claude",
+      "path": "<home>/.claude/skills/subs/SKILL.md",
+      "result": "created"
+    }
+  ]
+}"
+`;
+
+exports[`--json output of subs skill install, status, remove 2`] = `
+"{
+  "version": "<version>",
+  "targets": [
+    {
+      "agent": "claude",
+      "path": "<home>/.claude/skills/subs/SKILL.md",
+      "found": true,
+      "state": "current"
+    },
+    {
+      "agent": "codex",
+      "path": "<home>/.agents/skills/subs/SKILL.md",
+      "found": false,
+      "state": "missing"
+    }
+  ]
+}"
+`;
+
+exports[`--json output of subs skill install, status, remove 3`] = `
+"{
+  "status": "removed",
+  "targets": [
+    {
+      "agent": "claude",
+      "path": "<home>/.claude/skills/subs/SKILL.md",
+      "result": "removed"
+    },
+    {
+      "agent": "codex",
+      "path": "<home>/.agents/skills/subs/SKILL.md",
+      "result": "absent"
+    }
+  ]
+}"
+`;

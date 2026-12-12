@@ -62,6 +62,7 @@ Searching is free. **Each new download uses one from a daily quota**: about 5 pe
 - Nothing prompts when stdin/stdout aren't a terminal. `get` then returns exit code 4 with the candidates, so the caller can rerun with `--pick <file_id>` or `--yes`. Use `--dry-run` to preview without spending quota.
 - Errors in `--json` mode: `{"status":"error","error":{"message","exit_code","http_status","reset_time"}}`.
 - Subtitle text is never printed; files go to disk.
+- `subs skill install` teaches AI agents to use subs. It puts a small skill into Claude Code (`~/.claude/skills`) and Codex (`~/.agents/skills`, which other agents read too) when they are found, or into the agents named with `--agent` and any skills folder given with `--dir`. The skill tells the agent to run `subs skill show`, which prints the guide for the installed version, so upgrading subs also updates what agents are told. `subs skill status` shows where it is installed and `subs skill remove` takes it out. The guide is [`skills/subs/SKILL.md`](skills/subs/SKILL.md).
 - Credentials can come from `OPENSUBTITLES_API_KEY`, `OPENSUBTITLES_USERNAME`, `OPENSUBTITLES_PASSWORD`, and these take precedence over the Keychain. `SUBS_NO_KEYCHAIN=1` keeps everything in memory. `SUBS_CONFIG_DIR` and `SUBS_CACHE_DIR` move the config and cache.
 
 | Exit code | Meaning                                                                |
@@ -124,8 +125,10 @@ packages/cli/src/               @subs/cli: the `subs` command
   cli.ts                        entry point: picks the command, maps errors to exit codes
   context.ts  errors.ts  io.ts  format.ts  testing.ts
   options/                      flag groups with their help text and parsers: filters, output, values
-  commands/                     one file per command; `get/` (index, video, folder, shared) and
-                                `account/` (login, logout, quota) are folders
+  commands/                     one file per command; `get/` (index, video, folder, shared),
+                                `account/` (login, logout, quota) and `skill/` (guide, stub,
+                                targets, install, status, remove) are folders
+skills/subs/SKILL.md            the guide for agents, built into the binary (`subs skill show`)
 ```
 
 Imports between core folders go one way only: `workflows` → `storage` → `providers` → `media`. Inside `providers/opensubtitles/`, `parse/` imports neither `api/` nor `search/`, and `api/` doesn't import `search/`. Tests sit next to the code in `__tests__/` folders (fixtures in `__tests__/fixtures/`).

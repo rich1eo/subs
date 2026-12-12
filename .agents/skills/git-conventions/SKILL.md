@@ -1,6 +1,8 @@
 ---
 name: git-conventions
 description: How to write commit messages and commit in this repository (Conventional Commits, checked by git hooks). Use before every git commit, when writing or fixing a commit message, or when a commit hook fails.
+metadata:
+  internal: "true"
 ---
 
 # Git conventions

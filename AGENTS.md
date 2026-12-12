@@ -34,5 +34,6 @@ Bun workspace: `packages/core` (`@subs/core`) and `packages/cli` (`@subs/cli`, t
 ## Agent files
 
 - This file holds the instructions for every coding agent, Claude Code included (it reads AGENTS.md when there is no CLAUDE.md). Don't add a CLAUDE.md: it would make Claude Code skip this file.
-- Skills live in `.agents/skills/<name>/SKILL.md`; `.claude/skills` is a symlink to that folder. Use only the portable frontmatter fields (`name`, `description`, and if needed `license`, `compatibility`, `metadata`, `allowed-tools`).
-- To use `subs` as a tool (finding and saving subtitles), follow the `subs` skill: `.agents/skills/subs/SKILL.md`.
+- Skills for working on this repository live in `.agents/skills/<name>/SKILL.md`; `.claude/skills` is a symlink to that folder. Mark them `metadata: internal: "true"` so skill installers don't offer them to users. Use only the portable frontmatter fields (`name`, `description`, and if needed `license`, `compatibility`, `metadata`, `allowed-tools`).
+- The `subs` skill for users is `skills/subs/SKILL.md`, and `.agents/skills/subs` links to it. It is built into the binary: `subs skill show` prints it, and `subs skill install` puts a stub into an agent's skills folder that tells the agent to run `subs skill show`. When a command, flag or exit code changes, update the guide; `packages/cli/src/commands/skill/__tests__/guide-drift.test.ts` fails when it mentions something the CLI doesn't have.
+- To use `subs` as a tool (finding and saving subtitles), follow the `subs` skill: `skills/subs/SKILL.md`. In this repository, run it as `bun run dev` unless `subs` is linked.

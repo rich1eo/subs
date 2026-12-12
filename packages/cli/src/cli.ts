@@ -10,13 +10,14 @@ import { configCommand } from "./commands/config";
 import { downloadCommand } from "./commands/download";
 import { getCommand } from "./commands/get";
 import { searchCommand } from "./commands/search";
+import { skillCommand } from "./commands/skill";
 import { type Context, type ContextOverrides, createContext } from "./context";
 import { EXIT, exitCodeFor } from "./errors";
 import { processIo } from "./io";
 
 type Command = (ctx: Context, argv: string[]) => Promise<number>;
 
-const COMMANDS: Record<string, Command> = {
+export const COMMANDS: Record<string, Command> = {
   search: searchCommand,
   get: getCommand,
   download: downloadCommand,
@@ -24,6 +25,7 @@ const COMMANDS: Record<string, Command> = {
   login: loginCommand,
   logout: logoutCommand,
   config: configCommand,
+  skill: skillCommand,
 };
 
 export const HELP = `subs ${VERSION}: subtitles from OpenSubtitles.com, ready for your TV
@@ -37,8 +39,10 @@ Commands:
   quota                Downloads left today
   login | logout       Save or forget your API key and account (macOS Keychain)
   config               Show or change defaults (languages, encoding, ...)
+  skill                Teach AI agents (Claude Code, Codex, ...) to use subs
 
-Run \`subs <command> --help\` for details. Add --json for machine-readable output.
+Run \`subs <command> --help\` for details and \`subs --version\` for the version.
+Add --json for machine-readable output.
 
 First time:
   1. Create a free API key at https://www.opensubtitles.com/consumers
