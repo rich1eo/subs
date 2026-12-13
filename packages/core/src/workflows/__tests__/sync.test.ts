@@ -72,12 +72,53 @@ describe("syncSubtitle", () => {
     expect(await readFile(join(dir, "Film.srt"))).toEqual(after);
   });
 
+  test("a shift under 0.3 s is how two subtitles differ anyway: in sync", async () => {
+    const video = await film();
+    await writeFile(join(dir, "Film.srt"), srtText(REFERENCE.map((t) => t + 250)));
+    expect(await syncSubtitle({ video })).toMatchObject({ status: "in_sync", backup: null });
+    expect(await files()).toEqual(["Film.mkv", "Film.srt"]);
+  });
+
   test("keeps the first original when it syncs again", async () => {
     const video = await film();
+    const first = srtText(shifted(REFERENCE).map((t) => t + 700));
     await writeFile(join(dir, "Film.srt"), OTHER_RELEASE);
-    await writeFile(join(dir, "Film.srt.orig"), "the first original");
-    await syncSubtitle({ video });
-    expect(await readFile(join(dir, "Film.srt.orig"), "utf8")).toBe("the first original");
+    await writeFile(join(dir, "Film.srt.orig"), first);
+    expect(await syncSubtitle({ video })).toMatchObject({ status: "synced", backup: join(dir, "Film.srt.orig") });
+    expect(await readFile(join(dir, "Film.srt.orig"), "utf8")).toBe(first);
+  });
+
+  test("refuses when the backup holds a different subtitle, and writes nothing", async () => {
+    const video = await film();
+    await writeFile(join(dir, "Film.srt"), OTHER_RELEASE);
+    await writeFile(join(dir, "Film.srt.orig"), srtText(REFERENCE.slice(0, 20), "\r\n").replaceAll("Line", "Other"));
+    for (const dryRun of [true, false])
+      expect(await reasons({ video, dryRun })).toMatchObject({
+        kind: "exists",
+        message: expect.stringMatching(/Film\.srt\.orig already exists and holds a different subtitle/),
+      });
+    expect(await readFile(join(dir, "Film.srt"), "utf8")).toBe(OTHER_RELEASE);
+  });
+
+  test("tries the next track when the first doesn't fit", async () => {
+    const video = await film(
+      [
+        { ...ENGLISH, number: 3, name: "Commentary" },
+        { ...ENGLISH, number: 4 },
+      ],
+      {
+        3: cueTimes(500, 77),
+        4: REFERENCE,
+      },
+    );
+    await writeFile(join(dir, "Film.srt"), OTHER_RELEASE);
+    expect((await syncSubtitle({ video, dryRun: true })).reference.track).toBe(4);
+    expect(await reasons({ video, track: 3 })).toMatchObject({
+      kind: "failed",
+      message: expect.stringMatching(
+        /with track 3 \(eng, Commentary\).* Subtitle tracks in the video: 3 \(eng, Commentary, 500 cues\); 4 \(eng, SDH, 400 cues\)\. Nothing was changed\.$/,
+      ),
+    });
   });
 
   test("dry run reports the fit and writes nothing", async () => {
@@ -117,7 +158,9 @@ describe("syncSubtitle", () => {
     const err = await fail(syncSubtitle({ video }));
     expect(err).toBeInstanceOf(SubsError);
     expect(err).toMatchObject({ kind: "failed" });
-    expect(err!.message).toMatch(/Couldn't line up Film\.srt .* Nothing was changed/);
+    expect(err!.message).toMatch(
+      /Couldn't line up Film\.srt .*Subtitle tracks in the video: 3 \(eng, SDH, 400 cues\)\. Nothing was changed\.$/,
+    );
     expect(await files()).toEqual(["Film.mkv", "Film.srt"]);
   });
 

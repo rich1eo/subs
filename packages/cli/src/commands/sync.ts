@@ -31,7 +31,8 @@ reference, line up with a subtitle file that is in sync:
   -h, --help             Show this help
 
 Exit codes: 0 ok (synced, or already in sync), 1 no reliable fit or no track
-to use, 2 usage (no such file, several subtitles, not MKV without --ref)`;
+to use, 2 usage (no such file, several subtitles, not MKV without --ref),
+7 <subtitle>.orig holds a different subtitle (move it away first)`;
 
 /** A path from the command line, with a leading ~ meaning the home folder. */
 const path = (p: string) => resolve(p.replace(/^~(?=[\\/])/, process.env.HOME ?? "~"));

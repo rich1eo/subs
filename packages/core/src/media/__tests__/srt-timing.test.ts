@@ -32,23 +32,23 @@ describe("srtCueStarts", () => {
 const untouched = (s: string) => s.split("\r\n").filter((_, i) => ![1, 5, 9].includes(i));
 
 describe("retimeSrt", () => {
-  test("with no change, every file comes back byte for byte: BOM, CRLF, windows-1251, UTF-16", () => {
+  test("with no change, every file comes back byte for byte: BOM, CRLF, LF, windows-1251, UTF-16", () => {
+    // Times already in the standard form, so an unchanged time is written exactly as it was.
+    const standard = SAMPLE.replace("1:00:00,5 --> 1:00:01,25", "01:00:00,500 --> 01:00:01,250");
+    const lf = standard.replace(/\r\n/g, "\n");
     const variants: Uint8Array[] = [
-      enc(SAMPLE),
-      new Uint8Array([...BOM, ...enc(SAMPLE)]),
-      new Uint8Array(iconv.encode(SAMPLE.replace(/\r\n/g, "\n"), "windows-1251")),
-      new Uint8Array([0xff, 0xfe, ...iconv.encode(SAMPLE, "utf-16le")]),
-      new Uint8Array([0xfe, 0xff, ...iconv.encode(SAMPLE, "utf-16be")]),
+      enc(standard),
+      enc(lf),
+      new Uint8Array([...BOM, ...enc(standard)]),
+      new Uint8Array(iconv.encode(lf, "windows-1251")),
+      new Uint8Array([0xff, 0xfe, ...iconv.encode(standard, "utf-16le")]),
+      new Uint8Array([0xfe, 0xff, ...iconv.encode(standard, "utf-16be")]),
     ];
     for (const bytes of variants) {
       const r = retimeSrt(bytes, (t) => t);
       expect(r.cues).toBe(3);
-      // Times are rewritten in the standard form, so compare after normalising them.
-      const normal = retimeSrt(r.bytes, (t) => t).bytes;
-      expect(normal).toEqual(r.bytes);
+      expect(r.bytes).toEqual(bytes);
     }
-    const standard = enc("1\r\n00:00:01,000 --> 00:00:02,500\r\nText\r\n");
-    expect(retimeSrt(standard, (t) => t).bytes).toEqual(standard);
   });
 
   test("changes the timing lines and nothing else, keeping each separator", () => {

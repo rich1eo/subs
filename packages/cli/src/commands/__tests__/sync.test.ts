@@ -73,5 +73,11 @@ describe("subs sync", () => {
     expect(await code(["sync", mp4, join(media, "Film.srt")])).toBe(2);
     expect(await code(["sync", join(media, "missing.mkv")])).toBe(2);
     expect(await code(["sync", video, "--track", "4"])).toBe(1);
+
+    await writeFile(join(media, "Film.srt.orig"), srtText(REFERENCE.slice(0, 20)).replaceAll("Line", "Other"));
+    const stale = await run(["sync", video], offline());
+    expect(stale.code).toBe(7);
+    expect(stale.stderr).toContain("holds a different subtitle");
+    expect(stale.stderr).not.toContain("--force");
   });
 });

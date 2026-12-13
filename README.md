@@ -60,9 +60,9 @@ Useful options for TVs (on `get` and `download`, or as defaults via `subs config
 
 ### Fixing timing
 
-A subtitle made for another release of the film can run early or late, or drift as the film goes on (24 vs 23.976 fps). `subs sync <video>` fixes the `.srt` next to the video without guessing numbers: it reads the cue times of a subtitle track inside the video (any language; MKV files often carry one), finds the shift and speed that line the two up, and rewrites only the times. It needs no API key, uses no downloads, and takes a few seconds even for a 20 GB file.
+A subtitle made for another release of the film can run early or late, or drift as the film goes on (24 vs 23.976 fps). `subs sync <video>` fixes the `.srt` next to the video without guessing numbers: it reads the cue times of a subtitle track inside the video (any language; MKV files often carry one), finds the shift and speed that line the two up, and rewrites only the times. It needs no API key and uses no downloads. Only the subtitle parts of the video are read, so even a 20 GB film takes seconds from a local disk (longer from a network drive).
 
-- The first original is kept as `Movie.srt.orig`, an extension players ignore; rename it back to undo. Running `sync` again on a fixed file changes nothing.
+- The first original is kept as `Movie.srt.orig`, an extension players ignore; rename it back to undo. Running `sync` again on a fixed file changes nothing, and neither does a shift under 0.3 s: two subtitles of the same film time the same line that differently anyway.
 - It refuses to write when the fit is doubtful: when no more cues match than chance would give (not the same film), or when parts of the film need different shifts (a different cut). Exit code 1, nothing changed.
 - `--dry-run` shows the video's subtitle tracks and the fit; `--track <n>` picks another track. For MP4 and other videos, or to use another reference, pass `--ref <file.srt>`: a subtitle you know is in sync.
 
