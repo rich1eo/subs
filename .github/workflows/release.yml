@@ -1,0 +1,196 @@
+name: Release
+
+# On a tag v*: build the binary on each platform, then publish the GitHub release with the archives and
+# update the Homebrew tap. `bun run release` (release-it) creates the tag.
+# On pull requests that touch the release setup: only build, to try it.
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - scripts/release-assets.ts
+      - .release-it.json
+      - package.json
+      - bun.lock
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false # never stop a release half-way
+
+env:
+  BUN_VERSION: 1.4.5 # keep in step with ci.yml and the Bun used locally
+
+jobs:
+  build:
+    name: Build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # Each binary is built and tested on its own platform; a cross-built macOS binary keeps Bun's
+        # signature, which no longer matches and gets the binary killed.
+        include:
+          - { target: darwin-arm64, os: macos-latest }
+          - { target: darwin-x64, os: macos-15-intel }
+          - { target: linux-x64, os: ubuntu-latest }
+          - { target: linux-arm64, os: ubuntu-24.04-arm }
+          - { target: windows-x64, os: windows-latest }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - run: bun install --frozen-lockfile
+
+      - name: Read the version
+        id: version
+        run: |
+          version=$(bun -e 'console.log((await Bun.file("packages/core/package.json").json()).version)')
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "The tag $GITHUB_REF_NAME doesn't match version $version in packages/core/package.json." >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "archive=$(bun scripts/release-assets.ts archive ${{ matrix.target }} "$version")" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: bun build --compile --minify --target=bun-${{ matrix.target }} packages/cli/src/cli.ts --outfile dist/subs
+
+      - name: Sign ad hoc (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          codesign --force --sign - --identifier io.github.rich1eo.subs dist/subs
+          codesign --verify --strict dist/subs
+
+      - name: Smoke-test the binary
+        env:
+          SUBS_NO_KEYCHAIN: "1"
+          SUBS_CONFIG_DIR: ${{ runner.temp }}/subs-config
+          SUBS_CACHE_DIR: ${{ runner.temp }}/subs-cache
+        run: |
+          subs=dist/subs
+          if [ -f dist/subs.exe ]; then subs=dist/subs.exe; fi
+          test "$("$subs" --version | tr -d '\r')" = "${{ steps.version.outputs.version }}"
+          "$subs" skill show > "$RUNNER_TEMP/guide.md"
+          grep -q '^name: subs$' "$RUNNER_TEMP/guide.md"
+          code=0
+          "$subs" search "The Matrix" --lang en || code=$?
+          test "$code" -eq 6
+
+      - name: Package
+        run: |
+          archive="${{ steps.version.outputs.archive }}"
+          mkdir pkg
+          cp LICENSE THIRD_PARTY_NOTICES.md README.md pkg/
+          if [ -f dist/subs.exe ]; then
+            cp dist/subs.exe pkg/
+            (cd pkg && 7z a -tzip "../$archive" subs.exe LICENSE THIRD_PARTY_NOTICES.md README.md > /dev/null)
+          else
+            cp dist/subs pkg/
+            tar -czf "$archive" -C pkg subs LICENSE THIRD_PARTY_NOTICES.md README.md
+          fi
+          ls -l "$archive"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.target }}
+          path: ${{ steps.version.outputs.archive }}
+          if-no-files-found: error
+
+  publish:
+    name: Publish the release
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: assets
+          merge-multiple: true
+
+      - name: Checksums, notes and formula
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          (cd assets && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
+          bun scripts/release-assets.ts notes "$version" CHANGELOG.md > notes.md
+          bun scripts/release-assets.ts formula "$version" assets/SHA256SUMS > subs.rb
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" assets/* --verify-tag --title "subs ${GITHUB_REF_NAME#v}" --notes-file notes.md
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: formula
+          path: subs.rb
+          if-no-files-found: error
+
+  homebrew:
+    name: Update the Homebrew tap
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: formula
+
+      # HOMEBREW_TAP_TOKEN: a fine-grained token with Contents read and write on rich1eo/homebrew-tap only.
+      - name: Push the formula
+        env:
+          TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          git clone --depth 1 "https://x-access-token:${TAP_TOKEN}@github.com/rich1eo/homebrew-tap.git" tap
+          mkdir -p tap/Formula
+          cp subs.rb tap/Formula/subs.rb
+          cd tap
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/subs.rb
+          if git diff --cached --quiet; then
+            echo "The formula is already up to date."
+            exit 0
+          fi
+          git commit -m "subs ${GITHUB_REF_NAME#v}"
+          git push
+
+  verify:
+    name: Install from the tap (${{ matrix.os }})
+    needs: homebrew
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - name: Install, check the version and run the formula test
+        run: |
+          eval "$(brew shellenv 2> /dev/null || /home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew install rich1eo/tap/subs
+          test "$(subs --version)" = "${GITHUB_REF_NAME#v}"
+          brew test rich1eo/tap/subs

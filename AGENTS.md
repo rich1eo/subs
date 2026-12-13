@@ -9,6 +9,7 @@ Purpose: download `.srt` files that a TV player picks up. Each file is saved nex
 - `bun run format` (`bun fmt`, configured in bunfig.toml) and `bun run lint` (oxlint, configured in .oxlintrc.json). Lint warnings fail too. Fix the code rather than disabling a rule; if a disable is truly needed, give the reason on the same line.
 - Don't add package.json scripts named `fmt` or `check`: they would replace the built-in `bun fmt` and `bun check`.
 - `bun run dev <command>`: run the CLI from source.
+- `bun run release` (release-it) bumps the version, tags and pushes; the tag publishes the GitHub release and updates the Homebrew tap. Run it only when the user asks for a release. The version lives in `packages/core/package.json` (and `packages/cli/package.json`, kept equal by a test); never hand-edit it or `CHANGELOG.md` outside a release.
 
 ## Layout
 

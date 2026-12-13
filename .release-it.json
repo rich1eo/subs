@@ -1,0 +1,49 @@
+{
+  "$schema": "https://unpkg.com/release-it@21/schema/release-it.json",
+  "hooks": {
+    "before:init": "bun run ci",
+    "after:release": "echo \"Pushed v${version}. GitHub Actions now builds the binaries, publishes the release and updates the Homebrew tap.\""
+  },
+  "git": {
+    "requireBranch": "main",
+    "requireCleanWorkingDir": true,
+    "requireUpstream": true,
+    "requireCommits": true,
+    "commitMessage": "chore: release v${version}",
+    "tagName": "v${version}",
+    "tagAnnotation": "subs v${version}",
+    "push": true
+  },
+  "github": {
+    "release": false
+  },
+  "npm": false,
+  "plugins": {
+    "@release-it/bumper": {
+      "out": [
+        { "file": "packages/core/package.json", "path": "version" },
+        { "file": "packages/cli/package.json", "path": "version" }
+      ]
+    },
+    "@release-it/conventional-changelog": {
+      "infile": "CHANGELOG.md",
+      "header": "# Changelog",
+      "preset": {
+        "name": "conventionalcommits",
+        "types": [
+          { "type": "feat", "section": "Features" },
+          { "type": "fix", "section": "Bug fixes" },
+          { "type": "perf", "section": "Performance" },
+          { "type": "revert", "section": "Reverts" },
+          { "type": "docs", "effect": "hidden" },
+          { "type": "style", "effect": "hidden" },
+          { "type": "refactor", "effect": "hidden" },
+          { "type": "test", "effect": "hidden" },
+          { "type": "build", "effect": "hidden" },
+          { "type": "ci", "effect": "hidden" },
+          { "type": "chore", "effect": "hidden" }
+        ]
+      }
+    }
+  }
+}
