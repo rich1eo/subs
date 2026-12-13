@@ -87,11 +87,18 @@ bun run lint:fix       # apply oxlint's automatic fixes
 bun run typecheck      # tsc --noEmit
 bun run ci             # format check + lint + typecheck + tests (the pre-commit hook runs it)
 bun run build          # dist/subs, a standalone binary
+bun run release        # maintainers: bump the version, write CHANGELOG.md, tag and push (release-it)
 ```
 
 `bun install` also switches on the git hooks in `.githooks/` (it sets `core.hooksPath`): `pre-commit` runs `bun run ci`, and `commit-msg` checks that the message follows [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), e.g. `feat(cli): add --limit to search`. The checker is `scripts/commit-msg.ts`; the rules and types are in `.agents/skills/git-conventions/SKILL.md`. Earlier commits predate the rule.
 
 GitHub Actions (`.github/workflows/ci.yml`) runs the same `bun run ci` on every push to `main` and every pull request, on Linux, macOS and Windows, then builds the binary and smoke-tests it offline (`--version`, `--help`, and exit code 6 for a search without an API key). The workflow pins Bun to the version used locally; raise both together.
+
+### Releasing
+
+`bun run release` runs [release-it](https://github.com/release-it/release-it) (`.release-it.json`) on `main`. It runs `bun run ci`, proposes the next version from the Conventional Commits since the last tag (`fix` → patch, `feat` → minor, a breaking change → major; you can pick another), writes it into `packages/core/package.json` and `packages/cli/package.json` (the binary reads it from core), adds the release to `CHANGELOG.md`, then commits `chore: release vX.Y.Z`, tags `vX.Y.Z` and pushes. Pass a version to choose it outright: `bun run release 0.1.0`.
+
+The tag starts `.github/workflows/release.yml`. It builds the binary on each platform's own runner (macOS arm64 and Intel, Linux x64 and arm64, Windows x64), signs the macOS ones ad hoc (`codesign --sign -`), smoke-tests every binary, and packs each with `LICENSE`, [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and this README. Only when all five builds pass does it publish the GitHub release with the archives, `SHA256SUMS` and the CHANGELOG section as notes. It then writes `Formula/subs.rb` into [rich1eo/homebrew-tap](https://github.com/rich1eo/homebrew-tap) (`scripts/release-assets.ts` makes the formula, notes and archive names) and installs from the tap on macOS and Linux to check it. Pushing to the tap needs the `HOMEBREW_TAP_TOKEN` secret: a fine-grained token with Contents read and write on that repository only. Pull requests that change the release setup run the builds without publishing.
 
 Formatting: `bun fmt`, configured in `bunfig.toml` [fmt]: 120 columns, imports sorted, test fixtures left as recorded. Linting: [oxlint](https://oxc.rs/docs/guide/usage/linter), configured in `.oxlintrc.json`; the two rules that are switched off carry the reason next to them. oxlint doesn't format, so the two tools never disagree.
 
