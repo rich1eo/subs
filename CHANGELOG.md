@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.0](https://github.com/rich1eo/subs/compare/v0.1.0...v0.2.0) (2026-12-13)
+
+### Features
+
+* add subs sync to fix subtitle timing from the video's own track ([84795e6](https://github.com/rich1eo/subs/commit/84795e64f0bbd295ee3df97fde365cb8a9d71fef))
+
+### Bug fixes
+
+* **core:** make sync try every track, guard the backup and ignore noise ([85f45d1](https://github.com/rich1eo/subs/commit/85f45d1f079a2c2355a9068a58ad3cb3f2ff6d30))
+
 ## 0.1.0 (2026-12-13)
 
 ### Features
