@@ -458,3 +458,118 @@ exports[`--json output of subs skill install, status, remove 3`] = `
   ]
 }"
 `;
+
+exports[`--json output of subs sync --dry-run, then sync, then again (already in sync) 1`] = `
+"{
+  "status": "dry_run",
+  "video": "<media>/Film.mkv",
+  "subtitle": "<media>/Film.srt",
+  "backup": "<media>/Film.srt.orig",
+  "reference": {
+    "file": "<media>/Film.mkv",
+    "track": 3,
+    "cues": 300
+  },
+  "tracks": [
+    {
+      "track": 3,
+      "codec": "S_TEXT/UTF8",
+      "kind": "text",
+      "language": "eng",
+      "name": "SDH",
+      "forced": false,
+      "default": false,
+      "cues": 300
+    }
+  ],
+  "fit": {
+    "ratio": 1.001,
+    "offset_ms": -13000,
+    "shift_first_ms": -12924,
+    "shift_last_ms": -11604,
+    "matched": 300,
+    "cues": 300,
+    "median_error_ms": 0
+  }
+}"
+`;
+
+exports[`--json output of subs sync --dry-run, then sync, then again (already in sync) 2`] = `
+"{
+  "status": "synced",
+  "video": "<media>/Film.mkv",
+  "subtitle": "<media>/Film.srt",
+  "backup": "<media>/Film.srt.orig",
+  "reference": {
+    "file": "<media>/Film.mkv",
+    "track": 3,
+    "cues": 300
+  },
+  "tracks": [
+    {
+      "track": 3,
+      "codec": "S_TEXT/UTF8",
+      "kind": "text",
+      "language": "eng",
+      "name": "SDH",
+      "forced": false,
+      "default": false,
+      "cues": 300
+    }
+  ],
+  "fit": {
+    "ratio": 1.001,
+    "offset_ms": -13000,
+    "shift_first_ms": -12924,
+    "shift_last_ms": -11604,
+    "matched": 300,
+    "cues": 300,
+    "median_error_ms": 0
+  }
+}"
+`;
+
+exports[`--json output of subs sync --dry-run, then sync, then again (already in sync) 3`] = `
+"{
+  "status": "in_sync",
+  "video": "<media>/Film.mkv",
+  "subtitle": "<media>/Film.srt",
+  "backup": null,
+  "reference": {
+    "file": "<media>/Film.mkv",
+    "track": 3,
+    "cues": 300
+  },
+  "tracks": [
+    {
+      "track": 3,
+      "codec": "S_TEXT/UTF8",
+      "kind": "text",
+      "language": "eng",
+      "name": "SDH",
+      "forced": false,
+      "default": false,
+      "cues": 300
+    }
+  ],
+  "fit": {
+    "ratio": 1,
+    "offset_ms": 0,
+    "shift_first_ms": 0,
+    "shift_last_ms": 0,
+    "matched": 300,
+    "cues": 300,
+    "median_error_ms": 0
+  }
+}"
+`;
+
+exports[`--json output of subs sync a reference that doesn't fit 1`] = `
+"{
+  "status": "error",
+  "error": {
+    "message": "Couldn't line up Film.srt with other.srt: only 43 of 300 cues match, about 25 would by chance. Is it the same film? Nothing was changed.",
+    "exit_code": 1
+  }
+}"
+`;

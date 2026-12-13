@@ -1,6 +1,6 @@
 ---
 name: subs
-description: Find and save subtitles (.srt) for a video file or a folder of videos with the subs CLI (OpenSubtitles.com). Use when asked to search, get, fetch or download subtitles for a movie or an episode.
+description: Find and save subtitles (.srt) for a video file or a folder of videos with the subs CLI (OpenSubtitles.com), and fix subtitles that are out of sync. Use when asked to search, get, fetch or download subtitles for a movie or an episode, or when subtitles run early, late or drift.
 compatibility: Requires the subs CLI (https://github.com/rich1eo/subs) and an OpenSubtitles.com API key.
 ---
 
@@ -21,6 +21,15 @@ compatibility: Requires the subs CLI (https://github.com/rich1eo/subs) and an Op
 3. **Save**: `subs get <video> --pick <file_id> --json`, or `--yes` to take the best match. For a folder: `subs get <folder> --dry-run --json` to see the plan, then `subs get <folder> --yes --json`.
 
 Without a terminal, `subs get` never prompts: it exits with code 4 and lists the candidates, so rerun with `--pick` or `--yes`. `subs quota --json` shows how many downloads are left today.
+
+## Fixing timing
+
+When the user says a saved subtitle runs early, late or drifts away from the speech, fix it offline (no downloads):
+
+1. `subs sync <video> --dry-run --json` lists the video's subtitle `tracks` and the `fit` (`shift_first_ms`, `shift_last_ms`, `matched` of `cues`).
+2. `subs sync <video> --json` rewrites the `.srt` next to the video; the original is kept as `backup` (`<subtitle>.orig`). Status `in_sync` means nothing needed changing.
+
+Tracks are read from MKV files. For other videos, or if no track fits, pass `--ref <file.srt>`: a subtitle known to be in sync. Exit code 1 means no reliable fit and nothing was changed: try another `--track` from the list, or tell the user.
 
 ## Rules
 

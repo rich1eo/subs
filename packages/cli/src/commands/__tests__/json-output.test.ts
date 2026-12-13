@@ -4,10 +4,10 @@
  */
 
 import { beforeEach, describe, expect, test } from "bun:test";
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { makeVideo, mockApi, subRecord, tempDir } from "@subs/core/testing";
+import { cueTimes, makeMkv, makeVideo, mockApi, srtText, subRecord, tempDir } from "@subs/core/testing";
 
 import { run } from "../../testing";
 
@@ -147,5 +147,41 @@ describe("--json output of subs skill", () => {
     expect(stableHome(install.stdout, home)).toMatchSnapshot();
     expect(stableHome(status.stdout, home).replace(/"version": "[^"]*"/, '"version": "<version>"')).toMatchSnapshot();
     expect(stableHome(remove.stdout, home)).toMatchSnapshot();
+  });
+});
+
+/** A film with an English track, and a subtitle made for a release at 24 fps that starts 13 s later. */
+async function film() {
+  const reference = cueTimes(300, 5);
+  const video = await makeMkv(media, "Film.mkv", {
+    tracks: [
+      { number: 1, type: 1, codec: "V_MPEG4/ISO/AVC" },
+      { number: 3, codec: "S_TEXT/UTF8", language: "eng", name: "SDH", default: false },
+    ],
+    blocks: reference.map((time) => ({ track: 3, time })),
+  });
+  await writeFile(join(media, "Film.srt"), srtText(reference.map((t) => Math.round((t + 13_000) / 1.001))));
+  return video;
+}
+
+describe("--json output of subs sync", () => {
+  test("--dry-run, then sync, then again (already in sync)", async () => {
+    const video = await film();
+    const opts = { fetch: api().fetch, dirs };
+    const plan = await run(["sync", video, "--dry-run", "--json"], opts);
+    const done = await run(["sync", video, "--json"], opts);
+    const again = await run(["sync", video, "--json"], opts);
+    expect([plan.code, done.code, again.code]).toEqual([0, 0, 0]);
+    expect(stable(plan.stdout)).toMatchSnapshot();
+    expect(stable(done.stdout)).toMatchSnapshot();
+    expect(stable(again.stdout)).toMatchSnapshot();
+  });
+
+  test("a reference that doesn't fit", async () => {
+    const video = await film();
+    await writeFile(join(media, "other.srt"), srtText(cueTimes(300, 77)));
+    const r = await run(["sync", video, "--ref", join(media, "other.srt"), "--json"], { fetch: api().fetch, dirs });
+    expect(r.code).toBe(1);
+    expect(stable(r.stdout)).toMatchSnapshot();
   });
 });

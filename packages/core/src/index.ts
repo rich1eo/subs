@@ -32,6 +32,7 @@ export {
 } from "./workflows/folder";
 export { pathExists, type Saved, saveSubtitle, writeSubtitleFile } from "./workflows/save";
 export { type SearchOutcome, type SearchSpec, searchSubtitles } from "./workflows/search";
+export { type SyncRequest, type SyncResult, syncSubtitle, type TrackInfo } from "./workflows/sync";
 export { describeTarget, flags, type ResultView, toView } from "./workflows/view";
 export type { Ranked } from "./providers/rank";
 
