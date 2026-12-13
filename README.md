@@ -1,7 +1,7 @@
 # subs
 
 > [!WARNING]
-> **Work in progress.** An early version: commands, flags and the `--json` output may still change. The tests run on Linux, macOS and Windows, but day-to-day use has only been on macOS. There is no Homebrew formula or prebuilt binary yet; install from source as below.
+> **Work in progress.** An early version: commands, flags and the `--json` output may still change. The tests run on Linux, macOS and Windows, but day-to-day use has only been on macOS.
 
 A command-line client for [OpenSubtitles.com](https://www.opensubtitles.com) that finds the right subtitle for a video and saves it **next to the video with the same name**, so a TV player picks it up:
 
@@ -13,14 +13,26 @@ It works the same for a person at a terminal and for an agent or script (`--json
 
 ## Setup
 
+macOS and Linux, with [Homebrew](https://brew.sh):
+
+```sh
+brew install rich1eo/tap/subs
+```
+
+Or download the archive for your platform (macOS, Linux, Windows) from the [releases page](https://github.com/rich1eo/subs/releases), unpack it and put `subs` on your PATH. The macOS binaries are signed ad hoc, so after an upgrade macOS may ask once more whether subs may read its Keychain entry.
+
+From source, with [Bun](https://bun.com):
+
 ```sh
 bun install
 (cd packages/cli && bun link)   # puts `subs` on your PATH (~/.bun/bin), running from source
 # or: bun run build && cp dist/subs ~/.local/bin/   (single self-contained binary)
 ```
 
+Then:
+
 1. Create a free API key at <https://www.opensubtitles.com/consumers>.
-2. `subs login`: saves the key, plus your account login if you want more than the anonymous allowance, in the macOS Keychain. The password is typed without echo.
+2. `subs login`: saves the key, plus your account login if you want more than the anonymous allowance, in the system credential store: the macOS Keychain, Windows Credential Manager, or the Secret Service on Linux (needs libsecret and a running keyring). The password is typed without echo.
 3. `subs config set languages en` (most preferred first, e.g. `en,de`).
 
 ## Usage
