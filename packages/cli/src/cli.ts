@@ -30,6 +30,9 @@ export const COMMANDS: Record<string, Command> = {
   skill: skillCommand,
 };
 
+/** Commands with a --force flag, which the "file exists" error can point to. */
+const FORCE_COMMANDS = new Set(["get", "download"]);
+
 export const HELP = `subs ${VERSION}: subtitles from OpenSubtitles.com, ready for your TV
 
 Usage: subs <command> [options]
@@ -76,7 +79,10 @@ export async function main(argv: string[], overrides: ContextOverrides = {}): Pr
   } catch (err) {
     const code = exitCodeFor(err);
     // Core errors don't know the CLI's flags; add the one that fixes this error.
-    const hint = err instanceof SubsError && err.kind === "exists" ? " Use --force to overwrite it." : "";
+    const hint =
+      err instanceof SubsError && err.kind === "exists" && FORCE_COMMANDS.has(name)
+        ? " Use --force to overwrite it."
+        : "";
     const message = describeError(err) + hint;
     if (json) {
       io.out(

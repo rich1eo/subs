@@ -64,8 +64,14 @@ export interface SyncResult {
   };
 }
 
-/** Changes smaller than this anywhere in the film are not worth rewriting a file for. */
-const IN_SYNC_MS = 50;
+/**
+ * Shifts smaller than this everywhere in the film leave the subtitle as it is. Two subtitles of
+ * the same film, made apart, time the same line up to a few hundred milliseconds differently, so
+ * a smaller shift is the method's noise, not a timing problem anyone would see.
+ */
+const IN_SYNC_MS = 300;
+/** Tracks named in a refusal; a video can carry dozens. */
+const TRACKS_LISTED = 5;
 const MIN_CUES = 10;
 
 const isSrt = (path: string) => extname(path).toLowerCase() === ".srt";
@@ -110,17 +116,20 @@ const info = (t: SubtitleTrack): TrackInfo => ({
   cues: t.starts.length,
 });
 
-/** The track to line up with: the one asked for, else a full (not forced) track, text before image, most cues first. */
-function pickTrack(video: string, tracks: SubtitleTrack[], wanted: number | undefined): SubtitleTrack {
+/**
+ * The tracks to try, best first: the one asked for, else every track with enough cues, full (not
+ * forced) before forced, text before image, more cues first.
+ */
+function trackCandidates(video: string, tracks: SubtitleTrack[], wanted: number | undefined): SubtitleTrack[] {
   if (wanted !== undefined) {
     const t = tracks.find((x) => x.number === wanted);
     if (!t)
       throw invalidInput(
         `${video} has no subtitle track ${wanted}${tracks.length ? ` (its subtitle tracks: ${tracks.map((x) => x.number).join(", ")})` : ""}.`,
       );
-    return t;
+    return [t];
   }
-  const usable = tracks.filter((t) => t.starts.length > 0);
+  const usable = tracks.filter((t) => t.starts.length >= MIN_CUES);
   if (usable.length === 0)
     throw new SubsError(
       `${video} has no subtitle track to line up with. Use another subtitle of this video as the reference.`,
@@ -130,7 +139,19 @@ function pickTrack(video: string, tracks: SubtitleTrack[], wanted: number | unde
       Number(a.forced) - Number(b.forced) ||
       Number(a.kind !== "text") - Number(b.kind !== "text") ||
       b.starts.length - a.starts.length,
-  )[0]!;
+  );
+}
+
+const describeTrack = (t: SubtitleTrack) =>
+  `${t.number} (${[t.language, t.name, t.forced ? "forced" : ""].filter(Boolean).join(", ")}, ${t.starts.length} cues)`;
+
+/** A subtitle with every time set to zero: what is left to compare is its text. */
+const textOnly = (bytes: Uint8Array) => retimeSrt(bytes, () => 0).bytes;
+
+/** "same": the backup is this subtitle with other times (its original); "other": a different subtitle. */
+async function backupState(backup: string, subtitle: Uint8Array): Promise<"none" | "same" | "other"> {
+  if (!(await pathExists(backup))) return "none";
+  return Buffer.from(textOnly(await readBytes(backup))).equals(Buffer.from(textOnly(subtitle))) ? "same" : "other";
 }
 
 /** True when the file starts with the EBML magic number that MKV and WebM files have. */
@@ -145,17 +166,17 @@ async function isMatroska(path: string): Promise<boolean> {
   }
 }
 
-function refuse(subtitle: string, reference: string, a: Alignment, cues: number): SubsError {
+function refuse(subtitle: string, reference: string, a: Alignment, cues: number, more = ""): SubsError {
   if (a.verdict === "uneven") {
     const p = a.uneven[0]!;
     return new SubsError(
       `${basename(subtitle)} lines up with ${reference} in some parts of the film but not in others ` +
-        `(from ${clock(p.from)} it needs ${(p.extra / 1000).toFixed(1)} s more), so the video is probably a different cut. Nothing was changed.`,
+        `(from ${clock(p.from)} it needs ${(p.extra / 1000).toFixed(1)} s more), so the video is probably a different cut.${more} Nothing was changed.`,
     );
   }
   return new SubsError(
     `Couldn't line up ${basename(subtitle)} with ${reference}: only ${a.fit.matched} of ${cues} cues match, ` +
-      `about ${Math.round(a.fit.chance)} would by chance. Is it the same film? Nothing was changed.`,
+      `about ${Math.round(a.fit.chance)} would by chance. Is it the same film?${more} Nothing was changed.`,
   );
 }
 
@@ -169,34 +190,57 @@ export async function syncSubtitle(req: SyncRequest, log: Log = () => {}): Promi
   if (subStarts.length < MIN_CUES) throw new SubsError(`${subtitle} has too few cues to sync (${subStarts.length}).`);
 
   let tracks: TrackInfo[] = [];
-  let reference: SyncResult["reference"];
-  let refStarts: number[];
-  let refLabel: string;
+  let all: SubtitleTrack[] = [];
+  const candidates: { reference: SyncResult["reference"]; starts: number[]; label: string }[] = [];
   if (req.ref) {
     const refPath = resolve(req.ref);
     if (!isSrt(refPath)) throw invalidInput(`The reference must be an .srt file: ${req.ref}`);
     if (refPath === subtitle) throw invalidInput("The reference is the subtitle itself.");
-    refStarts = srtCueStarts(await readBytes(refPath));
-    reference = { file: refPath, track: null, cues: refStarts.length };
-    refLabel = basename(refPath);
+    const starts = srtCueStarts(await readBytes(refPath));
+    candidates.push({
+      reference: { file: refPath, track: null, cues: starts.length },
+      starts,
+      label: basename(refPath),
+    });
   } else {
     if (!(await isMatroska(video)))
       throw invalidInput(
         `${basename(video)} is not an MKV file, and subtitle tracks can only be read from MKV. Use another subtitle of this video as the reference.`,
       );
     log(`Reading the subtitle tracks of ${basename(video)}…`);
-    const all = await readSubtitleTracks(video);
+    all = await readSubtitleTracks(video);
     tracks = all.map(info);
-    const track = pickTrack(video, all, req.track);
-    refStarts = track.starts;
-    reference = { file: video, track: track.number, cues: refStarts.length };
-    refLabel = `track ${track.number} (${[track.language, track.name].filter(Boolean).join(", ")})`;
+    for (const t of trackCandidates(video, all, req.track))
+      candidates.push({
+        reference: { file: video, track: t.number, cues: t.starts.length },
+        starts: t.starts,
+        label: `track ${t.number} (${[t.language, t.name].filter(Boolean).join(", ")})`,
+      });
   }
-  if (refStarts.length < MIN_CUES)
-    throw new SubsError(`The reference has too few cues to sync with (${refStarts.length}).`);
+  if (candidates[0]!.starts.length < MIN_CUES)
+    throw new SubsError(`The reference has too few cues to sync with (${candidates[0]!.starts.length}).`);
 
-  const a = alignCues(subStarts, refStarts);
-  if (a.verdict !== "good") throw refuse(subtitle, refLabel, a, subStarts.length);
+  // The first reference that fits clearly; if none does, the reason the first one gave.
+  let chosen: { reference: SyncResult["reference"]; a: Alignment } | null = null;
+  let firstMiss: { label: string; a: Alignment } | null = null;
+  for (const c of candidates) {
+    const a = alignCues(subStarts, c.starts);
+    if (a.verdict === "good") {
+      chosen = { reference: c.reference, a };
+      break;
+    }
+    firstMiss ??= { label: c.label, a };
+  }
+  if (!chosen) {
+    const more =
+      all.length === 0
+        ? ""
+        : ` Subtitle tracks in the video: ${all.slice(0, TRACKS_LISTED).map(describeTrack).join("; ")}` +
+          (all.length > TRACKS_LISTED ? ` and ${all.length - TRACKS_LISTED} more` : "") +
+          (candidates.length > 1 ? `; none of the ${candidates.length} usable ones fits.` : ".");
+    throw refuse(subtitle, firstMiss!.label, firstMiss!.a, subStarts.length, more);
+  }
+  const { reference, a } = chosen;
   const { ratio, offset } = a.fit;
   const map = (t: number) => ratio * t + offset;
   const first = Math.min(...subStarts);
@@ -222,12 +266,18 @@ export async function syncSubtitle(req: SyncRequest, log: Log = () => {}): Promi
   if (Math.max(Math.abs(fit.shift_first_ms), Math.abs(fit.shift_last_ms)) < IN_SYNC_MS) return result("in_sync", null);
 
   const backup = `${subtitle}.orig`;
+  const existing = await backupState(backup, subBytes);
+  if (existing === "other")
+    throw new SubsError(
+      `${backup} already exists and holds a different subtitle, so it can't keep this one's original. Move or delete it, then sync again. Nothing was changed.`,
+      "exists",
+    );
   if (req.dryRun) return result("dry_run", backup);
 
   const retimed = retimeSrt(subBytes, map);
   if (retimed.clamped > 0) log(`${retimed.clamped} cue(s) would start before 0:00 and now start at 0:00.`);
   // Keep the first original: a later sync must not replace it with an already-shifted file.
-  if (!(await pathExists(backup))) await copyFile(subtitle, backup);
+  if (existing === "none") await copyFile(subtitle, backup);
   const tmp = `${subtitle}.subs-tmp-${process.pid}`;
   await writeFile(tmp, retimed.bytes);
   await rename(tmp, subtitle);
