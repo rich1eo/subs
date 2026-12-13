@@ -11,6 +11,7 @@ import { downloadCommand } from "./commands/download";
 import { getCommand } from "./commands/get";
 import { searchCommand } from "./commands/search";
 import { skillCommand } from "./commands/skill";
+import { syncCommand } from "./commands/sync";
 import { type Context, type ContextOverrides, createContext } from "./context";
 import { EXIT, exitCodeFor } from "./errors";
 import { processIo } from "./io";
@@ -20,6 +21,7 @@ type Command = (ctx: Context, argv: string[]) => Promise<number>;
 export const COMMANDS: Record<string, Command> = {
   search: searchCommand,
   get: getCommand,
+  sync: syncCommand,
   download: downloadCommand,
   quota: quotaCommand,
   login: loginCommand,
@@ -34,6 +36,7 @@ Usage: subs <command> [options]
 
 Commands:
   get <video|folder>   Find the best subtitle and save it next to the video (Movie.mkv → Movie.srt)
+  sync <video> [srt]   Fix a subtitle that runs early, late or drifts (lined up with the video's own)
   search <video|title> List matching subtitles (free: uses no downloads)
   download <file_id>   Download one subtitle by FILE_ID
   quota                Downloads left today

@@ -44,6 +44,7 @@ subs get ~/Movies/Movie.2024.1080p.mkv          # pick from a list, save Movie.2
 subs get ~/Movies/Show/Season1/                 # every video without a subtitle; confirms first
 subs get <video> --dry-run                      # what would be picked and where; downloads nothing
 subs download 584412 -o ~/Desktop/              # one subtitle by FILE_ID
+subs sync ~/Movies/Movie.2024.1080p.mkv         # subtitle early, late or drifting? line it up with the video's own
 subs quota                                      # downloads left today
 subs config                                     # defaults, credential status, cache location
 ```
@@ -56,6 +57,14 @@ Useful options for TVs (on `get` and `download`, or as defaults via `subs config
 | `--strip-tags`                             | Remove `<i>`, `<font>`, `{\an8}` tags that some TVs show as raw text.                                                                                   |
 | `--lang-suffix`                            | Save `Movie.en.srt` instead of `Movie.srt` (many TVs only pick up the exact name).                                                                      |
 | `--fps 23.976:25`, `--shift 1.5`           | Fix frame-rate mismatch or offset (done by OpenSubtitles).                                                                                              |
+
+### Fixing timing
+
+A subtitle made for another release of the film can run early or late, or drift as the film goes on (24 vs 23.976 fps). `subs sync <video>` fixes the `.srt` next to the video without guessing numbers: it reads the cue times of a subtitle track inside the video (any language; MKV files often carry one), finds the shift and speed that line the two up, and rewrites only the times. It needs no API key, uses no downloads, and takes a few seconds even for a 20 GB file.
+
+- The first original is kept as `Movie.srt.orig`, an extension players ignore; rename it back to undo. Running `sync` again on a fixed file changes nothing.
+- It refuses to write when the fit is doubtful: when no more cues match than chance would give (not the same film), or when parts of the film need different shifts (a different cut). Exit code 1, nothing changed.
+- `--dry-run` shows the video's subtitle tracks and the fit; `--track <n>` picks another track. For MP4 and other videos, or to use another reference, pass `--ref <file.srt>`: a subtitle you know is in sync.
 
 ## Downloads and quota
 
@@ -126,9 +135,10 @@ packages/core/src/              @subs/core: no terminal code; a UI would use thi
   create-core.ts                createCore(): settings, cache, secrets, API client and provider in one object
   errors.ts  version.ts
   testing/                      test helpers, imported as @subs/core/testing: temp files, fixtures,
-                                mock API, fake provider
+                                mock API, fake provider, tiny MKV files and cue timelines
   media/                        the user's files, no network: hash, filename parsing,
-                                video/subtitle naming, folder scanning, encodings and tags
+                                video/subtitle naming, folder scanning, encodings and tags,
+                                MKV subtitle tracks (mkv), SRT times (srt-timing), cue alignment (align)
   providers/provider.ts         the provider contract the workflows use: subtitle model, query,
                                 download, quota
   providers/rank.ts             ranking results against the video
@@ -139,7 +149,8 @@ packages/core/src/              @subs/core: no terminal code; a UI would use thi
     search/                     hash and title search, title resolution, result pages
   storage/                      what persists between runs: paths, settings, `config set` keys,
                                 Keychain secrets, credentials, login session, download cache
-  workflows/                    what a front end calls: search, download (quota-safe), find, save, folder, view
+  workflows/                    what a front end calls: search, download (quota-safe), find, save, folder, view,
+                                sync (offline timing fix)
 packages/cli/src/               @subs/cli: the `subs` command
   cli.ts                        entry point: picks the command, maps errors to exit codes
   context.ts  errors.ts  io.ts  format.ts  testing.ts
