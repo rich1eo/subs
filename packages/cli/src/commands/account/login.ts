@@ -11,7 +11,8 @@ import { COMMON_OPTIONS, parseOrUsage } from "../../options/values";
 export const LOGIN_HELP = `Usage: subs login
 
 Save your OpenSubtitles API key and (optionally) your account login in the
-macOS Keychain. Asks interactively; the password is never echoed.
+macOS Keychain. Asks interactively; the API key and the password are never
+echoed, so neither stays on the screen or in the terminal's scrollback.
 
   API key: create a free one at https://www.opensubtitles.com/consumers
   Account: a free account at https://www.opensubtitles.com gives more downloads
@@ -36,12 +37,14 @@ export async function loginCommand(ctx: Context, argv: string[]): Promise<number
     );
   }
   const current = ctx.credentials;
-  const apiKey =
-    (
-      await io.ask(
-        `API key${current.apiKey ? " [Enter keeps the saved one]" : ""} (from https://www.opensubtitles.com/consumers): `,
-      )
-    ).trim() || current.apiKey;
+  // The key is a secret too: read it like the password, without echo, and only say that it arrived.
+  const typedKey = (
+    await io.askHidden(
+      `API key${current.apiKey ? " [Enter keeps the saved one]" : ""} (from https://www.opensubtitles.com/consumers; not shown as you paste): `,
+    )
+  ).trim();
+  if (typedKey) io.err(`API key received (${typedKey.length} characters).`);
+  const apiKey = typedKey || current.apiKey;
   if (!apiKey) throw new CliError("An API key is required.", EXIT.USAGE);
   const username =
     (
