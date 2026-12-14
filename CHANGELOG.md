@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/rich1eo/subs/compare/v0.2.0...v0.2.1) (2026-12-14)
+
+### Bug fixes
+
+* **cli/login:** read the API key without echo ([5a263be](https://github.com/rich1eo/subs/commit/5a263bed3d94bea8a5388facde44adeae25b94f0))
+* keep all secrets in one Keychain entry, read only when needed ([ec21615](https://github.com/rich1eo/subs/commit/ec21615d4b8b47bc44250b38e60583aefbd90f55))
+
 ## [0.2.0](https://github.com/rich1eo/subs/compare/v0.1.0...v0.2.0) (2026-12-13)
 
 ### Features

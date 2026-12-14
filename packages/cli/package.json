@@ -1,6 +1,6 @@
 {
   "name": "@subs/cli",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "subs: search and download subtitles from OpenSubtitles.com, ready for a TV player",
   "license": "MIT",
   "private": true,
