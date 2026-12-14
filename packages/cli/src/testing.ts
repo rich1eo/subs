@@ -8,15 +8,19 @@ import type { Io } from "./io";
 export interface FakeIo extends Io {
   stdout: string[];
   stderr: string[];
+  /** Questions asked without echo (askHidden). */
+  hidden: string[];
 }
 
 export function fakeIo(opts: { interactive?: boolean; answers?: string[] } = {}): FakeIo {
   const answers = [...(opts.answers ?? [])];
   const stdout: string[] = [];
   const stderr: string[] = [];
+  const hidden: string[] = [];
   return {
     stdout,
     stderr,
+    hidden,
     out: (t) => stdout.push(t),
     err: (t) => stderr.push(t),
     interactive: opts.interactive ?? false,
@@ -27,6 +31,7 @@ export function fakeIo(opts: { interactive?: boolean; answers?: string[] } = {})
     },
     askHidden: async (q) => {
       stderr.push(q);
+      hidden.push(q);
       return answers.shift() ?? "";
     },
   };

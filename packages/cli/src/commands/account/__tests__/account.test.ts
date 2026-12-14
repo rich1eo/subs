@@ -21,6 +21,10 @@ describe("login and quota", () => {
     expect(await secrets.get("api-key")).toBe("my-key");
     expect(await secrets.get("password")).toBe("secret");
     expect(api.calls[0]!.headers["Api-Key"]).toBe("my-key");
+    // The key and the password are read without echo, and neither is printed back.
+    expect(io.hidden.map((q) => q.split(/[ :]/)[0])).toEqual(["API", "Password"]);
+    expect(`${r.stdout}\n${r.stderr}`).not.toMatch(/my-key|secret/);
+    expect(r.stderr).toContain("API key received (6 characters).");
 
     const q = await run(["quota", "--json"], { fetch: api.fetch, dirs, secrets, env: { OPENSUBTITLES_API_KEY: "" } });
     expect(q.json()).toMatchObject({ logged_in: true, username: "me", remaining_downloads: 10 });
