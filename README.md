@@ -19,7 +19,7 @@ macOS and Linux, with [Homebrew](https://brew.sh):
 brew install rich1eo/tap/subs
 ```
 
-Or download the archive for your platform (macOS, Linux, Windows) from the [releases page](https://github.com/rich1eo/subs/releases), unpack it and put `subs` on your PATH. The macOS binaries are signed ad hoc, so after an upgrade macOS may ask once more whether subs may read its Keychain entry.
+Or download the archive for your platform (macOS, Linux, Windows) from the [releases page](https://github.com/rich1eo/subs/releases), unpack it and put `subs` on your PATH. The macOS binaries are signed ad hoc, so after an upgrade macOS may ask once more whether subs may read its Keychain entry (one entry holds the key, the login and the session). Only commands that talk to OpenSubtitles read it: `sync`, `skill`, `config set` and `--help` never do.
 
 From source, with [Bun](https://bun.com):
 
@@ -32,7 +32,7 @@ bun install
 Then:
 
 1. Create a free API key at <https://www.opensubtitles.com/consumers>.
-2. `subs login`: saves the key, plus your account login if you want more than the anonymous allowance, in the system credential store: the macOS Keychain, Windows Credential Manager, or the Secret Service on Linux (needs libsecret and a running keyring). The password is typed without echo.
+2. `subs login`: saves the key, plus your account login if you want more than the anonymous allowance, in the system credential store: the macOS Keychain, Windows Credential Manager, or the Secret Service on Linux (needs libsecret and a running keyring). The key and the password are typed without echo.
 3. `subs config set languages en` (most preferred first, e.g. `en,de`).
 
 ## Usage
@@ -165,7 +165,7 @@ Imports between core folders go one way only: `workflows` → `storage` → `pro
 
 Workflows reach OpenSubtitles only through `SubtitleProvider` (`providers/provider.ts`): search, download, and downloads left today. The contract follows OpenSubtitles' own model (numeric file ids, features, hash matches, a daily quota). OpenSubtitles-specific details stay in its folder, such as reusing a download link that was obtained but never fetched. The account commands (`login`, `logout`, `quota`), the folder plan's "not logged in" hint, `storage/credentials.ts` and `storage/session-store.ts` still use the OpenSubtitles client and session types directly.
 
-Core never prints, prompts or exits. It reports through return values, `log` callbacks and errors with a `kind` (`SubsError`; `ApiError` is one that also carries the HTTP status), and each front end decides how to show them. A UI added later would sit next to the CLI as `packages/<name>` and depend on `@subs/core`. Core runs on Bun because it reads video files, uses the disk cache and uses `Bun.secrets`. So a web UI needs a small Bun server in front of it (browser code can't import it directly); a desktop app runs it in its Bun process. A UI would share settings and the download cache with the CLI, so nothing is downloaded twice. Whether it can read the CLI's Keychain entries depends on how it is packaged (macOS ties an entry to the program that saved it), and that is untested.
+Core never prints, prompts or exits. It reports through return values, `log` callbacks and errors with a `kind` (`SubsError`; `ApiError` is one that also carries the HTTP status), and each front end decides how to show them. A UI added later would sit next to the CLI as `packages/<name>` and depend on `@subs/core`. Core runs on Bun because it reads video files, uses the disk cache and uses `Bun.secrets`. So a web UI needs a small Bun server in front of it (browser code can't import it directly); a desktop app runs it in its Bun process. A UI would share settings and the download cache with the CLI, so nothing is downloaded twice. Whether it can read the CLI's Keychain entry depends on how it is packaged (macOS ties an entry to the program that saved it), and that is untested.
 
 ## Credits and licences
 
