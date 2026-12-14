@@ -26,10 +26,12 @@ export async function logoutCommand(ctx: Context, argv: string[]): Promise<numbe
     .catch((err) =>
       ctx.io.err(`Could not end the session at OpenSubtitles (${describeError(err)}); forgetting it anyway.`),
     );
-  await ctx.secrets.delete(SECRET.session);
-  await ctx.secrets.delete(SECRET.username);
-  await ctx.secrets.delete(SECRET.password);
-  if (values.all) await ctx.secrets.delete(SECRET.apiKey);
+  await ctx.secrets.update({
+    [SECRET.session]: null,
+    [SECRET.username]: null,
+    [SECRET.password]: null,
+    ...(values.all ? { [SECRET.apiKey]: null } : {}),
+  });
   ctx.io.out(
     values.all
       ? "Logged out and forgot the API key."

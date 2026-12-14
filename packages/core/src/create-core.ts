@@ -39,6 +39,12 @@ export interface CoreOptions {
   sleep?: (ms: number) => Promise<void>;
   /** Progress notes from the API client, such as waiting for the rate limit. */
   log?: (message: string) => void;
+  /**
+   * False for work that needs no account (fixing timing, help, settings): credentials then come
+   * only from environment variables and the secret store is not opened, so macOS doesn't ask
+   * for Keychain access. Default true.
+   */
+  loadCredentials?: boolean;
 }
 
 export async function createCore(o: CoreOptions = {}): Promise<Core> {
@@ -46,7 +52,7 @@ export async function createCore(o: CoreOptions = {}): Promise<Core> {
   const secrets = o.secrets ?? (env.SUBS_NO_KEYCHAIN === "1" ? memoryStore() : keychainStore());
   const configPath = join(configDir(env), "config.json");
   const config = await loadConfig(configPath);
-  const credentials = await resolveCredentials(env, secrets);
+  const credentials = await resolveCredentials(env, o.loadCredentials === false ? null : secrets);
   const sessions = sessionStoreFrom(secrets);
   const createClient = (creds: Credentials) =>
     new OpenSubtitlesClient({

@@ -30,6 +30,17 @@ export const COMMANDS: Record<string, Command> = {
   skill: skillCommand,
 };
 
+/**
+ * True unless this run needs no API key or account: help, fixing timing, the agent skill and
+ * changing settings leave the secret store closed, so macOS doesn't ask for Keychain access.
+ */
+function needsCredentials(name: string, argv: string[]): boolean {
+  if (argv.includes("-h") || argv.includes("--help")) return false;
+  if (name === "sync" || name === "skill") return false;
+  if (name === "config") return argv.find((a) => !a.startsWith("-")) === undefined; // show lists where they come from
+  return true;
+}
+
 /** Commands with a --force flag, which the "file exists" error can point to. */
 const FORCE_COMMANDS = new Set(["get", "download"]);
 
@@ -74,7 +85,7 @@ export async function main(argv: string[], overrides: ContextOverrides = {}): Pr
   }
   const json = rest.includes("--json");
   try {
-    const ctx = await createContext({ ...overrides, io });
+    const ctx = await createContext({ ...overrides, io, loadCredentials: needsCredentials(name, rest) });
     return await command(ctx, rest);
   } catch (err) {
     const code = exitCodeFor(err);

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { cueTimes, makeMkv, makeVideo, mockApi, srtText, tempDir } from "@subs/core/testing";
+import { cueTimes, makeMkv, makeVideo, mockApi, srtText, tempDir, untouchableSecrets } from "@subs/core/testing";
 
 import { run } from "../../testing";
 
@@ -29,11 +29,12 @@ async function film() {
   return video;
 }
 
-/** No API key and a failing network: sync must need neither. */
+/** No API key, no network and a Keychain that must stay closed: sync needs none of them. */
 const offline = () => ({
   fetch: mockApi({}).fetch,
   dirs,
   env: { OPENSUBTITLES_API_KEY: "" },
+  secrets: untouchableSecrets(),
 });
 
 /** The exit code of an offline run. */

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 
 import { memoryStore } from "@subs/core";
-import { mockApi, tempDir } from "@subs/core/testing";
+import { mockApi, tempDir, untouchableSecrets } from "@subs/core/testing";
 
 import { fakeIo, run } from "../../../testing";
 
@@ -33,5 +33,34 @@ describe("login and quota", () => {
   test("login refuses to run without a terminal", async () => {
     const r = await run(["login"], { fetch: mockApi().fetch, dirs });
     expect(r.code).toBe(2);
+  });
+});
+
+describe("the secret store is opened only when credentials are needed", () => {
+  test.each([
+    [["skill", "show"]],
+    [["sync", "--help"]],
+    [["get", "--help"]],
+    [["login", "-h"]],
+    [["config", "set", "languages", "en"]],
+  ])("subs %p leaves it closed", async (argv) => {
+    const r = await run(argv, {
+      fetch: mockApi().fetch,
+      dirs,
+      secrets: untouchableSecrets(),
+      env: { OPENSUBTITLES_API_KEY: "" },
+    });
+    expect({ argv, code: r.code, stderr: r.stderr }).toEqual({ argv, code: 0, stderr: "" });
+  });
+
+  test("subs config (which shows where credentials come from) opens it", async () => {
+    const r = await run(["config"], {
+      fetch: mockApi().fetch,
+      dirs,
+      secrets: untouchableSecrets(),
+      env: { OPENSUBTITLES_API_KEY: "" },
+    });
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain("the secret store was opened");
   });
 });

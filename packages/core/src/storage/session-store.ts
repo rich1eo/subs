@@ -17,9 +17,11 @@ export function sessionStoreFrom(store: SecretStore): SessionStore {
         return null;
       }
     },
+    // Best effort: the store keeps the session in memory for this run even when it can't be
+    // written, and a session that wasn't saved only means logging in again next time.
     save: async (session) => {
-      if (session) await store.set(SECRET.session, JSON.stringify(session));
-      else await store.delete(SECRET.session);
+      const change = session ? store.set(SECRET.session, JSON.stringify(session)) : store.delete(SECRET.session);
+      await change.catch(() => {});
     },
   };
 }

@@ -59,7 +59,6 @@ export async function loginCommand(ctx: Context, argv: string[]): Promise<number
     if (!password) throw new CliError("A password is required to log in (or leave the username empty).", EXIT.USAGE);
   }
 
-  await ctx.secrets.delete(SECRET.session);
   const client = ctx.createClient({ apiKey, username, password });
   if (username && password) {
     const result = await client.login();
@@ -69,14 +68,15 @@ export async function loginCommand(ctx: Context, argv: string[]): Promise<number
   } else {
     io.out("Saved the API key. Downloads will be anonymous (about 5 a day).");
   }
-  await ctx.secrets.set(SECRET.apiKey, apiKey);
-  if (username && password) {
-    await ctx.secrets.set(SECRET.username, username);
-    await ctx.secrets.set(SECRET.password, password);
-  } else {
-    await ctx.secrets.delete(SECRET.username);
-    await ctx.secrets.delete(SECRET.password);
-  }
+  // Everything in one write, the new session (kept by client.login) included: a complete set is
+  // saved even when the old one could not be read.
+  const account = username && password;
+  await ctx.secrets.update({
+    [SECRET.apiKey]: apiKey,
+    [SECRET.username]: account ? username : null,
+    [SECRET.password]: account ? password : null,
+    [SECRET.session]: account ? await ctx.secrets.get(SECRET.session) : null,
+  });
   io.out(`Saved in ${ctx.secrets.kind === "keychain" ? "the Keychain" : "memory only (SUBS_NO_KEYCHAIN is set)"}.`);
   if (current.sources.apiKey === "env" || current.sources.username === "env") {
     io.err("Note: OPENSUBTITLES_* environment variables are set and take precedence over what was just saved.");

@@ -1,4 +1,4 @@
-/** Credentials: environment variables first, then the secret store. */
+/** Credentials: environment variables first, then the secret store (unless it is left closed). */
 
 import type { Credentials } from "../providers/opensubtitles/api/auth";
 import { SECRET, type SecretStore } from "./secret-store";
@@ -12,13 +12,15 @@ export interface ResolvedCredentials extends Credentials {
   sources: { apiKey: CredentialSource; username: CredentialSource; password: CredentialSource };
 }
 
+/** `store` null: only the environment is consulted, and the secret store is never opened. */
 export async function resolveCredentials(
   env: Record<string, string | undefined>,
-  store: SecretStore,
+  store: SecretStore | null,
 ): Promise<ResolvedCredentials> {
   const pick = async (envName: string, secret: string): Promise<[string | null, CredentialSource]> => {
     const fromEnv = env[envName]?.trim();
     if (fromEnv) return [fromEnv, "env"];
+    if (!store) return [null, null];
     const stored = await store.get(secret);
     return stored ? [stored, store.kind] : [null, null];
   };
