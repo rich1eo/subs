@@ -107,7 +107,7 @@ bun run lint           # Bun's built-in linter (bun lint), including type-aware 
 bun run lint:fix       # apply the linter's automatic fixes
 bun run typecheck      # tsc --noEmit
 bun run ci             # format check + lint + typecheck + tests (the pre-commit hook runs it)
-bun run build          # dist/subs, a standalone binary
+bun run build          # dist/subs, a standalone binary compiled ahead of time (bun compile --trim)
 bun run release        # maintainers: bump the version, write CHANGELOG.md, tag and push (release-it)
 ```
 
@@ -122,6 +122,8 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the same `bun run ci` on every 
 The tag starts `.github/workflows/release.yml`. It builds the binary on each platform's own runner (macOS arm64 and Intel, Linux x64 and arm64, Windows x64), signs the macOS ones ad hoc (`codesign --sign -`), smoke-tests every binary, and packs each with `LICENSE`, [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and this README. Only when all five builds pass does it publish the GitHub release with the archives, `SHA256SUMS` and the CHANGELOG section as notes. It then writes `Formula/subs.rb` into [rich1eo/homebrew-tap](https://github.com/rich1eo/homebrew-tap) (`scripts/release-assets.ts` makes the formula, notes and archive names) and installs from the tap on macOS and Linux to check it. Pushing to the tap needs the `HOMEBREW_TAP_TOKEN` secret: a fine-grained token with Contents read and write on that repository only. Pull requests that change the release setup run the builds without publishing.
 
 Formatting: `bun fmt`, configured in `bunfig.toml` [fmt]: 120 columns, imports sorted, test fixtures left as recorded. Linting: [`bun lint`](https://bun.com/docs/lint), configured in `bunfig.toml` [lint]: oxlint's default rules plus the suspicious and perf categories and type-aware rules; warnings fail too, and the two rules that are switched off carry the reason next to them. The linter doesn't format, so the two tools never disagree.
+
+The binary is compiled ahead of time with [`bun compile`](https://bun.com/docs/compiler/aot) (experimental in Bun 1.5), and `--trim` leaves out the Bun and Node.js APIs subs never calls: it is about a third of the size of a `bun build --compile` binary and starts faster. It can't cross-compile, which is why each release binary is built on its own platform. Unlike a `bun build --compile` binary, it doesn't read `.env` or `bunfig.toml` from the folder it runs in.
 
 ### Layout
 
