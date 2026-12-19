@@ -56,4 +56,4 @@ docs: explain the git hooks in the README
 
 - `pre-commit` runs `bun run ci` (format check, lint, typecheck, tests) on the files on disk, not only the staged ones: make sure what you commit is what passed.
 - `commit-msg` checks the message and says what to change.
-- Never skip them with `--no-verify`. When one fails, no commit was made: fix the code or the message and commit again (don't `--amend`, which would change the previous commit). A rejected message is kept in `.git/COMMIT_EDITMSG`; reuse it with `git commit -e -F .git/COMMIT_EDITMSG`.
+- Never skip them with `--no-verify`. When one fails, no commit was made: fix the code or the message and commit again (don't `--amend`, which would change the previous commit). When `commit-msg` rejects a message, it is kept in `.git/COMMIT_EDITMSG`; reuse it with `git commit -e -F .git/COMMIT_EDITMSG`. When `pre-commit` fails, git hasn't written the message yet and that file still holds an older one: pass your message again instead.
