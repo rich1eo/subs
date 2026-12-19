@@ -1,6 +1,6 @@
 {
   "name": "@subs/core",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "OpenSubtitles.com search, ranking and quota-safe downloading, shared by the subs CLI and any UI",
   "license": "MIT",
   "private": true,

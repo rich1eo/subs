@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.2](https://github.com/rich1eo/subs/compare/v0.2.1...v0.2.2) (2026-12-19)
+
+### Performance
+
+* compile the binary ahead of time with bun compile --trim ([b7d96f3](https://github.com/rich1eo/subs/commit/b7d96f37f5ab3b47b5b766fb73f75a948e61dc24))
+
 ## [0.2.1](https://github.com/rich1eo/subs/compare/v0.2.0...v0.2.1) (2026-12-14)
 
 ### Bug fixes
