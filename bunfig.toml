@@ -4,3 +4,27 @@ sortImports = true
 # Raw API responses used as test fixtures stay exactly as recorded, and CHANGELOG.md is written by
 # release-it (`bun run release`) in its own style.
 ignorePatterns = ["**/__tests__/fixtures/**", "CHANGELOG.md"]
+
+[lint]
+# Start from oxlint's defaults (only the categories below), not Bun's recommended set.
+flavor = "oxlint"
+plugins = ["typescript", "unicorn", "oxc", "import"]
+# Type-aware rules (floating promises, awaiting non-promises, ...), run with Bun's own type checker.
+typeAware = true
+# Warnings fail `bun lint` too.
+denyWarnings = true
+reportUnusedDisableDirectives = "warn"
+ignorePatterns = ["dist/**", "**/__tests__/fixtures/**"]
+
+[lint.categories]
+correctness = "error"
+suspicious = "warn"
+perf = "warn"
+
+[lint.rules]
+# API calls are sequential on purpose: OpenSubtitles allows ~5 requests/s, and a folder run must stop at the
+# first "quota used up" instead of firing every download.
+"no-await-in-loop" = "off"
+# Response and file parsing goes through JSON.parse at the edges; the parsers in
+# providers/opensubtitles/parse/ validate field by field instead.
+"typescript/no-unsafe-type-assertion" = "off"
