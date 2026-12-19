@@ -103,8 +103,8 @@ Searching is free. **Each new download uses one from a daily quota**: about 5 pe
 bun test               # offline tests for every package; the API is mocked
 bun run dev <command>  # run the CLI from source, e.g. bun run dev search "The Matrix" --lang en
 bun run format         # format with Bun's built-in formatter (bun fmt)
-bun run lint           # oxlint, including type-aware rules; warnings fail too
-bun run lint:fix       # apply oxlint's automatic fixes
+bun run lint           # Bun's built-in linter (bun lint), including type-aware rules; warnings fail too
+bun run lint:fix       # apply the linter's automatic fixes
 bun run typecheck      # tsc --noEmit
 bun run ci             # format check + lint + typecheck + tests (the pre-commit hook runs it)
 bun run build          # dist/subs, a standalone binary
@@ -121,9 +121,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the same `bun run ci` on every 
 
 The tag starts `.github/workflows/release.yml`. It builds the binary on each platform's own runner (macOS arm64 and Intel, Linux x64 and arm64, Windows x64), signs the macOS ones ad hoc (`codesign --sign -`), smoke-tests every binary, and packs each with `LICENSE`, [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and this README. Only when all five builds pass does it publish the GitHub release with the archives, `SHA256SUMS` and the CHANGELOG section as notes. It then writes `Formula/subs.rb` into [rich1eo/homebrew-tap](https://github.com/rich1eo/homebrew-tap) (`scripts/release-assets.ts` makes the formula, notes and archive names) and installs from the tap on macOS and Linux to check it. Pushing to the tap needs the `HOMEBREW_TAP_TOKEN` secret: a fine-grained token with Contents read and write on that repository only. Pull requests that change the release setup run the builds without publishing.
 
-Formatting: `bun fmt`, configured in `bunfig.toml` [fmt]: 120 columns, imports sorted, test fixtures left as recorded. Linting: [oxlint](https://oxc.rs/docs/guide/usage/linter), configured in `.oxlintrc.json`; the two rules that are switched off carry the reason next to them. oxlint doesn't format, so the two tools never disagree.
-
-Bun's own [`bun lint`](https://bun.com/docs/lint) is documented but not in stable Bun yet (1.4.5 has no `lint` command). It reads `.oxlintrc.json`, so switching later takes three steps: upgrade Bun, change the `lint` script to `bun lint` (inside a script, `bun lint` is the built-in linter), and remove `oxlint` and `oxlint-tsgolint` from devDependencies.
+Formatting: `bun fmt`, configured in `bunfig.toml` [fmt]: 120 columns, imports sorted, test fixtures left as recorded. Linting: [`bun lint`](https://bun.com/docs/lint), configured in `bunfig.toml` [lint]: oxlint's default rules plus the suspicious and perf categories and type-aware rules; warnings fail too, and the two rules that are switched off carry the reason next to them. The linter doesn't format, so the two tools never disagree.
 
 ### Layout
 

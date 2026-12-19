@@ -10,11 +10,11 @@
     "dev": "bun run packages/cli/src/cli.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint",
-    "lint:fix": "oxlint --fix",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
     "format": "bun fmt",
     "format:check": "bun fmt --check",
-    "ci": "bun fmt --check && oxlint && tsc --noEmit && bun test",
+    "ci": "bun fmt --check && bun lint && tsc --noEmit && bun test",
     "build": "bun build --compile --minify packages/cli/src/cli.ts --outfile dist/subs",
     "prepare": "bun scripts/install-hooks.ts",
     "release": "release-it"
@@ -22,9 +22,7 @@
   "devDependencies": {
     "@release-it/bumper": "^8.0.1",
     "@release-it/conventional-changelog": "^12.0.2",
-    "@types/bun": "^1.4.5",
-    "oxlint": "^1.98.0",
-    "oxlint-tsgolint": "^7.1.2000",
+    "@types/bun": "^1.5.0",
     "release-it": "^21.3.0",
     "typescript": "^7.1.2"
   }

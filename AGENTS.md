@@ -6,14 +6,14 @@ Purpose: download `.srt` files that a TV player picks up. Each file is saved nex
 
 - `bun run ci`: format check, lint, typecheck and tests. Run it before saying work is done.
 - `bun test`: offline tests for both packages and `scripts/`. Test helpers live in `packages/core/src/testing/` (imported from the CLI as `@subs/core/testing`): `mockApi` mocks the API, and `fakeProvider` tests workflows without it. `packages/cli/src/commands/__tests__/json-output.test.ts` pins every `--json` shape with snapshots: if one changes, the contract changed, so update it deliberately (`bun test -u`). `packages/cli/src/testing.ts` has `run` and `fakeIo`.
-- `bun run format` (`bun fmt`, configured in bunfig.toml) and `bun run lint` (oxlint, configured in .oxlintrc.json). Lint warnings fail too. Fix the code rather than disabling a rule; if a disable is truly needed, give the reason on the same line.
-- Don't add package.json scripts named `fmt` or `check`: they would replace the built-in `bun fmt` and `bun check`.
+- `bun run format` (`bun fmt`, configured in bunfig.toml) and `bun run lint` (`bun lint`, configured in bunfig.toml [lint]). Lint warnings fail too. Fix the code rather than disabling a rule; if a disable is truly needed, give the reason on the same line.
+- Don't add package.json scripts named `fmt` or `check`: they would replace the built-in `bun fmt` and `bun check`. The `lint` script is the exception: it runs the built-in `bun lint` (inside a script, `bun lint` is the linter, not the script).
 - `bun run dev <command>`: run the CLI from source.
 - `bun run release` (release-it) bumps the version, tags and pushes; the tag publishes the GitHub release and updates the Homebrew tap. Run it only when the user asks for a release. The version lives in `packages/core/package.json` (and `packages/cli/package.json`, kept equal by a test); never hand-edit it or `CHANGELOG.md` outside a release.
 
 ## Layout
 
-Bun workspace: `packages/core` (`@subs/core`) and `packages/cli` (`@subs/cli`, the `subs` binary). Scripts, tsconfig, bunfig.toml and .oxlintrc.json live at the root only.
+Bun workspace: `packages/core` (`@subs/core`) and `packages/cli` (`@subs/cli`, the `subs` binary). Scripts, tsconfig and bunfig.toml live at the root only.
 
 - The core/CLI boundary: core never prints, prompts, reads argv or exits. It returns data, takes `log` callbacks, and throws `SubsError` (with a `kind`) or `ApiError`. The CLI maps those to output and exit codes (`exitCodeFor`). Logic a UI would also need goes in core, never in `commands/`. Core runs on Bun (filesystem, `Bun.secrets`): a UI calls it from a Bun process such as a local server or a desktop shell, not from browser code.
 - The CLI imports core only as `@subs/core`: no relative paths into another package. `packages/core/src/index.ts` lists the public API by name (no `export *`). Export something new only when a front end needs it.
