@@ -33,8 +33,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Each binary is built and tested on its own platform; a cross-built macOS binary keeps Bun's
-        # signature, which no longer matches and gets the binary killed.
+        # Each binary is built and tested on its own platform: `bun compile` (ahead of time) can't
+        # cross-compile, and a cross-built macOS binary would keep Bun's signature, which no longer
+        # matches and gets the binary killed.
         include:
           - { target: darwin-arm64, os: macos-latest }
           - { target: darwin-x64, os: macos-15-intel }
@@ -64,8 +65,10 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "archive=$(bun scripts/release-assets.ts archive ${{ matrix.target }} "$version")" >> "$GITHUB_OUTPUT"
 
+      # Compiled to machine code ahead of time, without the Bun and Node.js APIs subs never calls (--trim).
+      # --target only checks that the runner matches the target. Keep the flags in step with `bun run build`.
       - name: Build
-        run: bun build --compile --minify --target=bun-${{ matrix.target }} packages/cli/src/cli.ts --outfile dist/subs
+        run: bun compile --trim --target=bun-${{ matrix.target }} packages/cli/src/cli.ts --outfile dist/subs
 
       - name: Sign ad hoc (macOS)
         if: runner.os == 'macOS'

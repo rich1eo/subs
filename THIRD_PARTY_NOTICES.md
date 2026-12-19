@@ -7,7 +7,7 @@ binary built again.
 
 ## Bun runtime
 
-`bun build --compile` puts the [Bun](https://bun.com) runtime into the binary. Bun is MIT-licensed and statically links
+`bun compile` puts the [Bun](https://bun.com) runtime into the binary. Bun is MIT-licensed and statically links
 JavaScriptCore and parts of WebKit, which are LGPL-2 licensed, and other components under their own licences. Bun's
 licence page lists them all, with the source of its WebKit fork and how to relink it:
 <https://bun.com/docs/project/licensing>.

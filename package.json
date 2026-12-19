@@ -15,7 +15,7 @@
     "format": "bun fmt",
     "format:check": "bun fmt --check",
     "ci": "bun fmt --check && bun lint && tsc --noEmit && bun test",
-    "build": "bun build --compile --minify packages/cli/src/cli.ts --outfile dist/subs",
+    "build": "bun compile --trim packages/cli/src/cli.ts --outfile dist/subs",
     "prepare": "bun scripts/install-hooks.ts",
     "release": "release-it"
   },
