@@ -51,6 +51,6 @@ describe("hashFile", () => {
     const dir = await tempDir();
     const path = join(dir, "tiny.mkv");
     await writeFile(path, new Uint8Array(MIN_HASH_SIZE - 1));
-    expect(hashFile(path)).rejects.toThrow(/too small/);
+    await expect(hashFile(path)).rejects.toThrow(/too small/);
   });
 });

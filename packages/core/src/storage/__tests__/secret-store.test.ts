@@ -90,8 +90,8 @@ describe("keychainStore", () => {
     expect(await secrets.get("api-key")).toBeNull();
 
     // A new session alone would overwrite the key and the password it could not see.
-    expect(secrets.set("session", "s")).rejects.toThrow(/Could not read the saved credentials \(access denied\)/);
-    expect(secrets.update({ username: null, password: null, session: null })).rejects.toThrow(/not changed/);
+    await expect(secrets.set("session", "s")).rejects.toThrow(/Could not read the saved credentials \(access denied\)/);
+    await expect(secrets.update({ username: null, password: null, session: null })).rejects.toThrow(/not changed/);
     expect(f.store.get("credentials")).toBe(saved);
     // The session is a cache: saving it is best effort, and this run still has it.
     await sessionStoreFrom(secrets).save({ token: "t", baseUrl: null, expiresAt: 1 });
@@ -108,7 +108,7 @@ describe("keychainStore", () => {
     const secrets = keychainStore(f.backend);
     expect(await secrets.get("api-key")).toBe("k");
     expect([...f.store.keys()]).toEqual(["api-key", "username", "password", "session"]);
-    expect(secrets.set("session", "new")).rejects.toThrow(/access denied/);
+    await expect(secrets.set("session", "new")).rejects.toThrow(/access denied/);
     expect(f.store.has("credentials")).toBe(false);
 
     // Saving a complete set replaces them.

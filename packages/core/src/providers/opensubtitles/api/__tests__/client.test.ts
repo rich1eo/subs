@@ -12,7 +12,7 @@ describe("OpenSubtitlesClient", () => {
     await client.searchSubtitles({ query: "x", languages: "en" });
     expect(api.calls[0]!.headers["Api-Key"]).toBe("k");
     expect(api.calls[0]!.headers["User-Agent"]).toMatch(/^subs v\d/);
-    expect(new OpenSubtitlesClient({ fetch: api.fetch }).searchSubtitles({})).rejects.toThrow(
+    await expect(new OpenSubtitlesClient({ fetch: api.fetch }).searchSubtitles({})).rejects.toThrow(
       /No OpenSubtitles API key/,
     );
   });
@@ -69,6 +69,6 @@ describe("OpenSubtitlesClient", () => {
 
   test("refuses non-HTTPS download links", async () => {
     const client = new OpenSubtitlesClient({ apiKey: "k", fetch: mockApi().fetch });
-    expect(client.fetchFile("http://dl.example.test/x")).rejects.toThrow(/non-HTTPS/);
+    await expect(client.fetchFile("http://dl.example.test/x")).rejects.toThrow(/non-HTTPS/);
   });
 });
